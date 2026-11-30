@@ -33,7 +33,7 @@ Getting a new package into conda-forge takes three steps:
 3. Once it's merged, conda-forge creates a feedstock, a repository of its own for your package. From then on, you're one of its maintainers.
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["You write a recipe"] --> B["Pull request to<br/>staged-recipes"]
     B --> C{"Volunteer review<br/>(days to weeks)"}
     C -->|"changes requested"| B
@@ -85,7 +85,7 @@ flowchart TD
     F -->|"yes"| G["Ask in the<br/>conda-forge Zulip chat"]
 ```
 
-1. Mention the right language team in a comment, for example `@conda-forge/help-python, ready for review!`. A bot labels the pull request `review-requested`. GitHub doesn't let first-time contributors ping teams directly, so on your first package, comment `@conda-forge-admin, please ping team` and the bot does it for you.
+1. Mention the right language team in a comment, for example `@conda-forge/help-python, ready for review!`. A bot labels the pull request `review-requested`. GitHub doesn't let first-time contributors ping teams directly, so on your first package, comment `@conda-forge-admin, please ping conda-forge/help-python` and the bot does it for you.
 2. If every check passes and the pull request still hasn't been reviewed after a while, ping `@conda-forge/staged-recipes`.
 3. If it's still stuck, ask in the [conda-forge Zulip chat](https://conda-forge.zulipchat.com).
 
@@ -105,11 +105,13 @@ If nobody at your company owns that, the package silently falls behind, and even
 
 Your business depends on conda-forge's packages, and they depend on volunteer time and donated infrastructure. If you want them to keep working, these people and the machines behind them need funding.
 
-Money buys things volunteers can't provide on their own. GPU builds are a good example. Free CI services don't have GPUs, and they cap builds at six hours, which packages like PyTorch and TensorFlow routinely ran past. Maintainers ended up building them on their own machines. Then an anonymous donor offered six NVIDIA V100 GPUs. conda-forge is volunteer-run and couldn't take the hardware directly, so Quansight agreed to run the service. MetroStar hosted the server at no cost, and a NumFOCUS Small Development Grant paid for the integrations. When Jaime Rodríguez-Guerra [wrote up how it was built](https://www.quansight.com/blog/building-a-gpu-ci-service-for-conda-forge) in August 2024, it had logged more than 300,000 build minutes. [Check whether the service is still running and whether there's a newer number.]
+Money buys things volunteers can't provide on their own. GPU builds are a good example. Free CI services don't have GPUs, and they cap builds at six hours, which packages like PyTorch and TensorFlow routinely ran past. Maintainers ended up building them on their own machines. Then an anonymous donor offered six NVIDIA V100 GPUs. conda-forge is volunteer-run and couldn't take the hardware directly, so Quansight agreed to run the service. MetroStar hosted the server at no cost, and a NumFOCUS Small Development Grant paid for the integrations. When Jaime Rodríguez-Guerra [wrote up how it was built](https://www.quansight.com/blog/building-a-gpu-ci-service-for-conda-forge) in August 2024, it had logged more than 300,000 build minutes.
 
-You don't need to donate a GPU server. Smaller things add up:
+That service is gone now. The data center hosting the server closed, and conda-forge shut it down on March 13, 2026, after almost three years. Namespace, Blacksmith and Depot stepped in to sponsor runners for long CPU builds. For GPU builds, conda-forge wrote, "We have not found a replacement for the GPU jobs, but we are still searching!"
 
-- Donate to conda-forge through [NumFOCUS](https://numfocus.org/), its fiscal sponsor.
+If your company can provide GPU CI, [their post](https://conda-forge.org/blog/2026/06/17/large-runners-gha/) lists what they need, with an email for offers. Otherwise, smaller things add up:
+
+- Donate through [conda-forge's Open Collective](https://opencollective.com/conda-forge). NumFOCUS is its fiscal sponsor.
 - Offer cloud credits, hardware or hosting for CI.
 - Give your engineers paid time to review staged-recipes pull requests.
 - When you budget for packaging work, budget for review and maintenance too.
@@ -134,3 +136,5 @@ If you want your package on conda-forge, here's what to do:
 - [conda-forge/staged-recipes](https://github.com/conda-forge/staged-recipes)
 - [conda-forge: Packages](https://conda-forge.org/packages/)
 - [Quansight: Building a GPU CI service for conda-forge](https://www.quansight.com/blog/building-a-gpu-ci-service-for-conda-forge)
+- [conda-forge: New large runners available for GitHub Actions](https://conda-forge.org/blog/2026/06/17/large-runners-gha/)
+- [conda-forge on Open Collective](https://opencollective.com/conda-forge)
