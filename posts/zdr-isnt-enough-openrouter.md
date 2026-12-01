@@ -69,7 +69,7 @@ response = client.chat.completions.create(
 )
 ```
 
-You can also set allowed providers for your whole account in your [privacy settings](https://openrouter.ai/settings/privacy), so every request follows the same list.
+To apply the same list to every request made with your API keys, set allowed providers in your [privacy settings](https://openrouter.ai/settings/privacy).
 
 ## Guard 3: Keep Keys Out of Your Code
 
