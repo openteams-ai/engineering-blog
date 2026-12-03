@@ -5,7 +5,7 @@ date: 2026-11-30
 topic: ai-engineering
 authors:
   - khuyen-tran
-meta_description: "OpenRouter ZDR didn't stop breached providers from copying prompts. Add four simple guards to keep your API keys and passwords safe."
+meta_description: "OpenRouter ZDR didn't stop breached providers from copying prompts. Add five guards to keep your API keys, passwords, and private data safe."
 focus_keyword: "openrouter zdr"
 ---
 
@@ -17,7 +17,7 @@ Security firm Dragos [tested this](https://www.dragos.com/blog/ai-supply-chain-s
 
 Some of those prompts were sent with ZDR on, so you'd expect no one to ever see the keys inside them. But some of those keys got used. Unknown attackers had broken into three providers and copied the prompts.
 
-This article explains what ZDR does and doesn't protect, how OpenRouter responded, and four guards you can add to protect what ZDR can't.
+This article explains what ZDR does and doesn't protect, how OpenRouter responded, and five guards you can add to protect what ZDR can't.
 
 ## What ZDR Covers, and What It Doesn't
 
@@ -45,7 +45,7 @@ OpenRouter is also working on three more changes:
 - Checks on whether providers pass requests on to other companies
 - Putting the 125 removed endpoints back on the ZDR list only after each one is checked
 
-These changes help, but they can only detect a breach after it happens. So don't rely on OpenRouter alone. The next four sections show four simple guards you can add yourself.
+These changes help, but they can only detect a breach after it happens. So don't rely on OpenRouter alone. The next five sections show five simple guards you can add yourself.
 
 ## Guard 1: Opt Out of Safety Retention
 
@@ -132,7 +132,33 @@ You don't need to write these format rules yourself. [detect-secrets](https://gi
 
 Sometimes a URL, such as a database URL, contains a password. The password has no name and no format, but it always sits between `user:` and `@`, so a regex can find it.
 
-![Three steps to mask a password inside a URL: it sits between user: and @, so in postgresql://admin:Sup3rS3cret!@db the text Sup3rS3cret! is found and replaced with the label secret: password in a URL. Below, every prompt runs through secret names, key formats, and URL passwords before it is sent to OpenRouter](images/zdr-isnt-enough-openrouter/mask-url-password-steps.svg)
+![Three steps to mask a password inside a URL: it sits between user: and @, so in postgresql://admin:Sup3rS3cret!@db the text Sup3rS3cret! is found and replaced with the label secret: password in a URL.](images/zdr-isnt-enough-openrouter/mask-url-password-steps.svg)
+
+## Guard 5: Scan Prompts with a Local Model
+
+Keys aren't the only secrets in a prompt. A prompt can also hold a customer's name or the details of an unreleased product. These have no fixed format, so a regex can't find them.
+
+To find them, scan the prompt with a small local model. Since the model is local, the prompt it reads stays on your machine.
+
+There are two kinds of local models for this.
+
+### Use a Model with Fixed Labels
+
+[OpenAI Privacy Filter](https://openai.com/index/introducing-openai-privacy-filter/) is a small open-weight model that runs on a laptop. It finds personal data and secrets, such as emails, account numbers, and API keys, and replaces each with its label.
+
+Let's say a prompt holds an email and the ship date of an unreleased product called Falcon. OpenAI Privacy Filter replaces the email and the date with its labels.
+
+![A model with fixed labels such as private_email, private_date and secret finds jane@acme.com and May 3 in the prompt Email jane@acme.com: Falcon ships May 3, and replaces them with private_email and private_date. Falcon is left as it is](images/zdr-isnt-enough-openrouter/local-model-fixed-labels.svg)
+
+But "Falcon" stays, because Privacy Filter doesn't know your product names are secret, and you can't add new labels to it. To catch secrets like this, use a model that follows rules you write.
+
+### Write Your Own Rules
+
+Guard models such as [Shieldstral 1.0 3B](https://huggingface.co/mistralai/Shieldstral-1.0-3B), [Granite Guardian 4.1 8B](https://huggingface.co/ibm-granite/granite-guardian-4.1-8b), and [gpt-oss-safeguard-20b](https://huggingface.co/openai/gpt-oss-safeguard-20b) read a rule written in plain words, such as "Does this prompt mention our unreleased products, Falcon or Osprey?", and answer yes or no. If the answer is yes, your code blocks the prompt.
+
+![A model following the rule Does this prompt mention our unreleased products, Falcon or Osprey? reads Email jane@acme.com: Falcon ships May 3, finds Falcon, and answers yes, so the prompt is blocked](images/zdr-isnt-enough-openrouter/local-model-own-rule.svg)
+
+It is best to combine masking with a local model. Masking is fast and exact for keys it knows, while the model is slower but can find secrets with no fixed pattern.
 
 ## Assume Your Keys Will Leak
 
@@ -153,16 +179,18 @@ Here's the checklist to protect your prompts:
 [ ] Only providers you trust are allowed
 [ ] Keys live in .env, not in code
 [ ] Mask secrets before the prompt leaves your machine
+[ ] Scan prompts with a local model for personal data and trade secrets
 [ ] Rotate any key that has ever appeared in a prompt
 [ ] New keys are short-lived and scoped
 ```
 
-These guards lower the risk, but they can't remove it. Masking won't catch a secret with no name, format, or position. To keep every secret off someone else's servers, run the model on your own machine or network.
+These guards lower the risk, but they can't remove it. Masking and local models can both miss a secret. To keep every secret off someone else's servers, send your prompts only to a model on your own machine or network.
 
 ## References
 
 - **[Three breaches, endless leaks: Your AI supply chain needs canaries](https://www.dragos.com/blog/ai-supply-chain-security-canary-tokens)** (HD Moore, Dragos, 2026): two million seeded prompts, three breached providers, stolen ZDR requests, and how fast the stolen keys were used.
 - **[Data processing incidents on inference providers](https://openrouter.ai/blog/announcements/data-processing-incidents-on-inference-providers/)** (OpenRouter, 2026): the 3 removed providers, 125 endpoints taken off ZDR, and the checks underway.
+- **[Introducing OpenAI Privacy Filter](https://openai.com/index/introducing-openai-privacy-filter/)** (OpenAI, 2026): a local model that marks personal data and secrets in text.
 - **[Introducing Safety Retention](https://openrouter.ai/blog/announcements/introducing-safety-retention/)** (OpenRouter, 2026): the three privacy levels and what Safety Retention may store.
 - **[Provider routing docs](https://openrouter.ai/docs/features/provider-routing)** (OpenRouter, 2026): restricting requests to listed providers with `only`.
 - **[Zero Data Retention docs](https://openrouter.ai/docs/guides/features/zdr)** (OpenRouter, 2026): the account-wide ZDR settings, the per-request `zdr` flag, and Google's Safety Retention on Vertex.
