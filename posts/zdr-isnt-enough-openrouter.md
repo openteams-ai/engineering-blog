@@ -65,7 +65,7 @@ To keep your prompt away from them, list the providers you trust in `provider.on
 response = client.chat.completions.create(
     model="openai/gpt-4o",
     messages=[{"role": "user", "content": prompt}],
-    extra_body={"provider": {"only": ["openai"]}},
+    extra_body={"provider": {"only": ["azure"]}},
 )
 ```
 
@@ -73,7 +73,7 @@ To apply the same list to every request made with your API keys, set allowed pro
 
 ## Guard 3: Keep Keys Out of Your Code
 
-Don't write a key in your script. Store it in an environment variable or a `.env` file. When you or a coding agent send your code to a model, the prompt then holds only the variable's name, not the key.
+If a key is written in your script, it goes into the prompt every time you or a coding agent send that code to a model. Instead, store the key in a `.env` file or a secret manager, and read it from an environment variable. The prompt then holds only the variable's name, not the key.
 
 Before:
 
@@ -86,11 +86,39 @@ After:
 ```python
 import os
 
+client = OpenAI(api_key=os.getenv("OPENROUTER_API_KEY"))
+```
+
+Here are two places to keep the key.
+
+### Use a `.env` File
+
+A `.env` file is a text file that lists environment variables and their values. Store the key in it:
+
+```text
+OPENROUTER_API_KEY=sk-or-v1-abc123def456ghi789
+```
+
+Then load it in your code with the [python-dotenv](https://pypi.org/project/python-dotenv/) package:
+
+```python
+import os
+
 from dotenv import load_dotenv
 
 load_dotenv()
 
 client = OpenAI(api_key=os.getenv("OPENROUTER_API_KEY"))
+```
+
+### Use a Secret Manager
+
+A `.env` file helps, but it isn't foolproof, since the key is still on your disk, where a coding agent can read it. A secret manager such as [Infisical](https://github.com/Infisical/infisical) is safer because it keeps the key off your disk entirely.
+
+Once you've [set it up](https://infisical.com/docs/cli/usage), start your app with `infisical secrets-manager run` to pass the key in as an environment variable:
+
+```bash
+infisical secrets-manager run -- python app.py
 ```
 
 ## Guard 4: Mask Secrets Before the Prompt Leaves
@@ -117,13 +145,15 @@ Secret names often end in `KEY`, `TOKEN`, `SECRET`, or `PASSWORD`. We can find e
 
 ![Three steps to mask secrets by their names: the rule is a name ending in KEY, TOKEN, SECRET, or PASSWORD followed by =, the prompt contains OPENROUTER_API_KEY=sk-or-v1-abc and DB_PASSWORD=Sup3rS3cret!, and each value is replaced with a label, secret: OPENROUTER_API_KEY and secret: DB_PASSWORD](images/zdr-isnt-enough-openrouter/mask-named-secret-steps.svg)
 
+If you already keep your secrets in one place, such as a `.env` file or a secret manager, mask their values in the prompt.
+
 ### Find Known Key Formats
 
 What if a secret doesn't have a name ending in `KEY`, `TOKEN`, `SECRET`, or `PASSWORD`?
 
 Another way to find secrets is to look for known key formats. AWS access keys, for example, start with `AKIA`.
 
-You don't need to write these format rules yourself. [detect-secrets](https://github.com/Yelp/detect-secrets) already has them for AWS, GitHub, OpenAI, Slack, and other common keys.
+You don't need to write these format rules yourself. [Betterleaks](https://github.com/betterleaks/betterleaks) already has them for AWS, GitHub, OpenAI, OpenRouter, Anthropic, and other common keys.
 
 ![Three steps to mask a key by its format: the rule is AKIA followed by 16 letters or digits, the prompt contains AKIAIOSFODNN7EXAMPLE, and that text is replaced with the label secret: AWS Access Key](images/zdr-isnt-enough-openrouter/mask-key-format-steps.svg)
 
@@ -177,7 +207,7 @@ Here's the checklist to protect your prompts:
 ```text
 [ ] Safety Retention no longer allowed
 [ ] Only providers you trust are allowed
-[ ] Keys live in .env, not in code
+[ ] Keys live in .env or a secret manager, not in code
 [ ] Mask secrets before the prompt leaves your machine
 [ ] Scan prompts with a local model for personal data and trade secrets
 [ ] Rotate any key that has ever appeared in a prompt
