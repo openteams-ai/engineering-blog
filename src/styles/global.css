@@ -428,17 +428,29 @@
 	}
 
 	.blog-theme .toc-list {
-		@apply flex list-none flex-col gap-2 border-l border-border;
+		@apply relative flex list-none flex-col gap-2 border-l border-border;
 	}
 
+	/* Progress line: blue over the grey rail, from the top of the list down
+	   --toc-progress px (set by the page script as the reader scrolls). A 1px
+	   box stretched by a transform, so a scroll frame repaints, never lays out.
+	   2px wide over the 1px rail, as the per-link marker was. */
+	.blog-theme .toc-list::before {
+		@apply absolute top-0 -left-px h-px w-0.5 origin-top bg-brand;
+		content: "";
+		transform: scaleY(var(--toc-progress, 0));
+	}
+
+	/* 17px: the 16px gap plus the 2px marker border, less the 1px it
+	   overlapped the rail by, so the text sits where it always has. */
 	.blog-theme .toc-list a {
-		@apply block border-l-2 border-transparent py-0.5 pl-4 text-[13.5px] leading-snug text-muted no-underline! transition-colors hover:text-text;
+		@apply block py-0.5 pl-[17px] text-[13.5px] leading-snug text-muted no-underline! transition-colors hover:text-text;
 		font-family: var(--font-header);
-		margin-left: -1px;
 	}
 
+	/* Colour only: a bolder weight rewraps long titles and moves every link
+	   below, which would make the progress line jump. */
 	.blog-theme .toc-list a.active {
-		@apply border-brand font-medium;
 		color: light-dark(#3b5bd9, #8aa2ff);
 	}
 
