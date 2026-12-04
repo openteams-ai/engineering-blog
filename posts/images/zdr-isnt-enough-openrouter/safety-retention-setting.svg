@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 352" role="img" aria-label="Two routings with ZDR on. When Safety Retention is allowed, the default, your prompt can go to a ZDR provider, which doesn't keep it, or to a Safety Retention provider, which may keep it. When Safety Retention is not allowed, the prompt only goes to ZDR providers, and Gemini on Vertex becomes unavailable.">
+	<defs>
+		<marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+			<path d="M0 0L10 5L0 10Z" fill="#c3d2f4"/>
+		</marker>
+	</defs>
+	<style>
+		text { font-family: "IBM Plex Sans", "Inter Tight", Helvetica, Arial, sans-serif; fill: #e8edff; font-size: 18px; text-anchor: middle; dominant-baseline: central; }
+		.row { fill: #9aa8c7; text-anchor: start; }
+		.status { text-anchor: start; }
+		.goodText { fill: #22a06b; }
+		.badText { fill: #FF8A69; }
+		.offText { fill: #9aa8c7; }
+		.pill { fill: #0b2257; stroke: #c3d2f4; stroke-width: 1.5; }
+		.bad { fill: #0b2257; stroke: #FF8A69; stroke-width: 2; }
+		.off { fill: none; stroke: #9aa8c7; stroke-width: 1.5; stroke-dasharray: 6 5; }
+		.arrow { fill: none; stroke: #c3d2f4; stroke-width: 1.5; marker-end: url(#head); }
+		.cut { fill: none; stroke: #9aa8c7; stroke-width: 1.5; stroke-dasharray: 6 5; }
+	</style>
+
+	<rect width="780" height="352" rx="12" fill="#041437"/>
+
+	<!-- block 1: Safety Retention allowed -->
+	<text x="35" y="34" class="row">Safety Retention allowed (default)</text>
+	<rect x="35" y="88" width="120" height="44" rx="8" class="pill"/>
+	<text x="95" y="110">prompt</text>
+	<path d="M159 110 H192 V80 H226" class="arrow"/>
+	<path d="M192 110 V140 H226" class="arrow"/>
+	<rect x="230" y="58" width="260" height="44" rx="8" class="pill"/>
+	<text x="360" y="80">ZDR provider</text>
+	<rect x="230" y="118" width="260" height="44" rx="8" class="bad"/>
+	<text x="360" y="140">Safety Retention provider</text>
+	<path d="M520 80 l6 6 l12 -13" fill="none" stroke="#22a06b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+	<text x="550" y="80" class="status goodText">not kept</text>
+	<path d="M521 134 l12 12 M533 134 l-12 12" stroke="#FF8A69" stroke-width="2.5" stroke-linecap="round"/>
+	<text x="550" y="140" class="status badText">may be kept</text>
+
+	<!-- block 2: Safety Retention not allowed -->
+	<text x="35" y="206" class="row">Safety Retention not allowed</text>
+	<rect x="35" y="260" width="120" height="44" rx="8" class="pill"/>
+	<text x="95" y="282">prompt</text>
+	<path d="M159 282 H192 V252 H226" class="arrow"/>
+	<path d="M192 282 V312 H226" class="cut"/>
+	<path d="M203 305 l14 14 M217 305 l-14 14" stroke="#FF8A69" stroke-width="2.5" stroke-linecap="round"/>
+	<rect x="230" y="230" width="260" height="44" rx="8" class="pill"/>
+	<text x="360" y="252">ZDR provider</text>
+	<rect x="230" y="290" width="260" height="44" rx="8" class="off"/>
+	<text x="360" y="312" class="offText">Safety Retention provider</text>
+	<path d="M520 252 l6 6 l12 -13" fill="none" stroke="#22a06b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+	<text x="550" y="252" class="status goodText">not kept</text>
+	<text x="520" y="301" class="status offText">Gemini on Vertex</text>
+	<text x="520" y="323" class="status offText">unavailable</text>
+</svg>
