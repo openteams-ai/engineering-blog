@@ -33,7 +33,7 @@
 		"sharp": "0.35.5",
 		"typescript": "6.0.3",
 		"vitest": "5.1.0",
-		"wrangler": "4.163.0",
+		"wrangler": "4.171.0",
 		"yaml": "2.9.1"
 	},
 	"overrides": {
