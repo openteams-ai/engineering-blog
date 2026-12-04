@@ -121,6 +121,8 @@ const hasDiagram = /^```mermaid\s*$/m.test(post.entry.body ?? "");
 	<CodeCopy />
 
 	<script>
+		import { tocProgress, type TocMark } from "../lib/toc-progress";
+
 		// On-this-page rail + heading anchor links, from the rendered content.
 		// Headings get stable slug ids, a hover "#" link, and the rail tracks
 		// the section currently in view.
@@ -176,28 +178,60 @@ const hasDiagram = /^```mermaid\s*$/m.test(post.entry.body ?? "");
 			hideBtn.addEventListener("click", () => setCollapsed(true));
 			showBtn.addEventListener("click", () => setCollapsed(false));
 
-			const links = new Map(
-				[...tocList.querySelectorAll<HTMLAnchorElement>("a")].map((a) => [
-					a.hash.slice(1),
-					a,
-				]),
-			);
-			let activeId: string | null = null;
-			const setActive = (id: string) => {
-				if (id === activeId) return;
-				activeId = id;
-				links.forEach((a, key) => a.classList.toggle("active", key === id));
+			// Progress line down the rail, from the top of the list to a point
+			// that follows the scroll (maths in src/lib/toc-progress.ts). The
+			// active link comes from the same sum, so the two always agree.
+			// Layout is read only when measuring; a frame just sets one number.
+			const links = [...tocList.querySelectorAll<HTMLAnchorElement>("a")];
+			let marks: TocMark[] = [];
+			let maxScroll = 0;
+			let active = -1;
+			const draw = () => {
+				const progress = tocProgress(window.scrollY, maxScroll, marks);
+				tocList.style.setProperty("--toc-progress", String(progress.end));
+				if (progress.active === active) return;
+				active = progress.active;
+				links.forEach((a, i) => a.classList.toggle("active", i === active));
 			};
-			const observer = new IntersectionObserver(
-				(entries) => {
-					for (const e of entries) {
-						if (e.isIntersecting) setActive(e.target.id);
-					}
+			const measure = () => {
+				// Rail hidden (its button, or a narrow screen): nothing to measure.
+				// Showing it again resizes the list, which measures again.
+				if (!tocList.checkVisibility()) {
+					marks = [];
+					return;
+				}
+				const listTop = tocList.getBoundingClientRect().top;
+				marks = headings.map((h, i) => {
+					const link = links[i].getBoundingClientRect();
+					return {
+						// The scroll at which the heading reaches the top of the
+						// reading area, where its anchor link lands.
+						trigger:
+							h.getBoundingClientRect().top +
+							window.scrollY -
+							parseFloat(getComputedStyle(h).scrollMarginTop),
+						y: link.top + link.height / 2 - listTop,
+					};
+				});
+				maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+				draw();
+			};
+			// Images, diagrams and web fonts load late and move the headings.
+			const resized = new ResizeObserver(measure);
+			[tocList, container!, document.body].forEach((el) => resized.observe(el));
+			window.addEventListener("resize", measure);
+			let frame = 0;
+			window.addEventListener(
+				"scroll",
+				() => {
+					frame ||= requestAnimationFrame(() => {
+						frame = 0;
+						if (marks.length) draw();
+					});
 				},
-				{ rootMargin: "-96px 0px -70% 0px", threshold: 0 },
+				{ passive: true },
 			);
-			headings.forEach((h) => observer.observe(h));
-			setActive(headings[0].id);
+			measure();
 		}
 	</script>
 
