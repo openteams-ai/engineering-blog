@@ -99,7 +99,7 @@ What doesn't help:
 
 Once your package is in, keeping it current is a different job. conda-forge's bots start opening pull requests on your feedstock when you release a new version upstream, and when the ecosystem around it moves, like a new Python version or a compiler update. conda-forge's docs describe the maintainer's job directly: "Keep the feedstock updated by merging eventual maintenance PRs from conda-forge's bots."
 
-If nobody at your company owns that, the package silently falls behind, and eventually a volunteer on the core team has to step in. Before your pull request merges, list at least two people from your team as maintainers in the recipe, so the package doesn't depend on one person staying in one job. conda-forge asks each listed maintainer to confirm on the pull request. Then give them a few hours a month for it. 
+If nobody at your company owns that, the package silently falls behind, and eventually a volunteer on the core team has to step in. Before your pull request merges, list at least two people from your team as maintainers in the recipe, so the package doesn't depend on one person staying in one job. conda-forge asks each listed maintainer to confirm on the pull request. Then give them time for it. For a pure-Python package that might be a few minutes a month. For packages with compiled code or a lot of dependencies, budget a few hours a month. 
 
 ## Help pay for what you use
 
