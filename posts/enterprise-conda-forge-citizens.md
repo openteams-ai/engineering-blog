@@ -118,7 +118,7 @@ If your company can provide CI capacity or cover costs like these, [conda-forge'
 - Give your engineers paid time to review staged-recipes pull requests.
 - When you budget for packaging work, budget for review and maintenance too.
 
-If you'd like help getting a package onto conda-forge and keeping it maintained, [OpenTeams can help: link to contact page].
+If you'd like help getting a package onto conda-forge and keeping it maintained, [OpenTeams can help](https://openteams.com/contact-us/).
 
 ## In short
 
