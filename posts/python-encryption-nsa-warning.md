@@ -10,34 +10,32 @@ meta_description: "The NSA says to move to post-quantum encryption now. Check wh
 
 Do you know that the encryption you use every day may now be at risk?
 
-Encryption runs under almost everything you do. Every query to Snowflake sends your credentials and gets your data back over an encrypted connection. Every notebook you open on Colab does the same. You rarely see it, because Python, your browser, and your SSH client choose the encryption for you.
+Encryption runs under almost everything you do. Every query to Snowflake or call to the OpenAI API sends your credentials and gets your data back over an encrypted connection. You rarely see it, because Python, your browser, and your SSH client choose the encryption for you.
 
-Recently, the US National Security Agency (NSA) published an [advisory](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) saying AI labs privately found ways to weaken some encryption currently in use, and told everyone to move to post-quantum encryption immediately. Eight tech companies, including Google, Microsoft, OpenAI, and Anthropic, signed a statement supporting it.
+Recently, the US National Security Agency (NSA) published an [advisory](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) saying AI labs privately found weaknesses in some encryption currently in use, and told everyone to move to post-quantum encryption immediately. Eight tech companies, including Google, Microsoft, OpenAI, and Anthropic, signed a statement supporting it. Should you be worried and take action?
 
-This article explains which encryption is at risk, why you should act now, and three fixes you can make on your laptop in a few minutes.
+This article helps you check whether you're affected and, if you are, gives you three fixes that take a few minutes each.
 
 ## What Encryption Is at Risk, and Why Act Now?
 
-There are three generations of encryption you'll meet in Python code.
+There are three generations of encryption you'll meet as a developer, and they aren't all at risk:
 
 | | Where you meet it | Names you might see | Status |
 | --- | --- | --- | --- |
 | **RSA** | Older SSH keys, the padlock on many websites | RSA | Probably fine for now |
-| **Elliptic curves** | Most API calls from Python, new SSH keys, web app logins | X25519, Ed25519, P-256, ES256 | Likely at risk, and it's everywhere because its keys are small and fast |
-| **Post-quantum** | API calls from Python 3.14, the latest SSH | ML-KEM, ML-DSA | Safe, because it uses different math, and it's where to move |
+| **Elliptic curves** | Most API calls from Python, new SSH keys, web app logins | X25519, Ed25519, P-256, ES256 | Likely at risk, and the most widely used |
+| **Post-quantum** | API calls from Python 3.14, the latest SSH | ML-KEM, ML-DSA | Safe, and what the NSA says to switch to |
 
-You may have seen headlines that post-quantum encryption was broken too. That came from a [separate paper](https://www.cnn.com/2026/12/05/business/ai-companies-doomsday-forecasts-blind-spot) showing that breaking post-quantum encryption needs a quantum computer too large to build. So post-quantum encryption is still safe to use.
+The NSA didn't name the encryption, but cryptographer Filippo Valsorda [reads the advisory](https://words.filippo.io/nsa-advisory/) as pointing at the common 256-bit elliptic curves. Elliptic curves are what Python and SSH use by default, so unless you changed your settings, you're likely using them right now.
 
-The NSA didn't name the encryption, but cryptographer Filippo Valsorda [reads the advisory](https://words.filippo.io/nsa-advisory/) as pointing at the common 256-bit elliptic curves.
-
-Elliptic curves are what Python and SSH use by default, so unless you mess with your configuration, you're likely using them right now.
-
-Nobody has publicly broken elliptic curves yet, but your data can be captured before that happens. Anyone on the network path can save a copy of your encrypted traffic today and read it once the encryption is broken.
+Nobody has publicly broken elliptic curves yet, but your data is already at risk. Anyone on the network path can save a copy of your encrypted traffic today and read it once the encryption is broken.
 
 ```text
 Today       laptop ──▶ Snowflake    password + customer rows, encrypted    <- copy saved
 Next year   encryption broken       copy decrypted                         <- data exposed
 ```
+
+You may have also seen headlines that post-quantum encryption was broken. That came from a [separate paper](https://www.cnn.com/2026/12/05/business/ai-companies-doomsday-forecasts-blind-spot) showing that breaking it needs a quantum computer too large to build. So this encryption is still safe to use.
 
 The next three sections show how to check whether you're affected and how to fix it.
 
@@ -45,9 +43,9 @@ The next three sections show how to check whether you're affected and how to fix
 
 ### The Problem
 
-Python encrypts every HTTPS call, for example to Snowflake or the OpenAI API. On Python 3.13 and older, it usually uses X25519, a type of elliptic curve encryption. On Python 3.14 and newer, it usually uses X25519MLKEM768. That combines elliptic curve and post-quantum encryption, so an attacker would have to break both.
+Python encrypts every HTTPS call. On Python 3.13 and older, it usually uses X25519, a type of elliptic curve encryption. On Python 3.14 and newer, it usually uses X25519MLKEM768, which adds post-quantum encryption on top of elliptic curve.
 
-But the Python version isn't the only thing that decides it. How you installed Python matters too. For example, the same Python 3.12 uses different encryption depending on whether you installed it with uv or Homebrew.
+But the Python version isn't the only thing that decides which encryption you get. How you installed Python matters too. For example, the same Python 3.12 uses different encryption depending on whether you installed it with uv or Homebrew.
 
 | Python 3.12 installed with | Encryption used |
 | --- | --- |
@@ -58,14 +56,14 @@ The service you connect to has to support the stronger encryption too. If it doe
 
 ![Python 3.14 offers both X25519MLKEM768, which is post-quantum plus elliptic curve, and X25519, which is elliptic curve only. openrouter.ai supports both and picks the stronger X25519MLKEM768, while github.com over HTTPS supports only X25519 and picks the weaker one.](images/python-encryption-nsa-warning/service-picks-encryption.svg)
 
-Here's what a few services used in the same test:
+I also tested a few services to see which encryption they use. OpenRouter, Anthropic, and GitHub over SSH support the stronger encryption, while GitHub over HTTPS supports only the weaker one.
 
-| Service | Encryption used | Result |
+| Service | Encryption used | Type |
 | --- | --- | --- |
-| openrouter.ai | X25519MLKEM768 | Stronger |
-| api.anthropic.com | X25519MLKEM768 | Stronger |
-| github.com over HTTPS | X25519 | Weaker |
-| github.com over SSH | mlkem768x25519 | Stronger |
+| OpenRouter | X25519MLKEM768 | Post-quantum + elliptic curve |
+| Anthropic API | X25519MLKEM768 | Post-quantum + elliptic curve |
+| GitHub (HTTPS) | X25519 | Elliptic curve |
+| GitHub (SSH) | mlkem768x25519 | Post-quantum + elliptic curve |
 
 ### How to Fix It
 
@@ -75,7 +73,7 @@ Use the stronger option where a service offers one. For example, use SSH instead
 
 ### How to Check Yours
 
-To check your own Python, save this script as `check_kex.py` and run it. It asks Cloudflare's [test page](https://pq.cloudflareresearch.com/cdn-cgi/trace) which encryption your connection used, and prints the answer in a `kex=` line.
+To check your own Python, run this script, which asks Cloudflare's [test page](https://pq.cloudflareresearch.com/cdn-cgi/trace) which encryption your connection uses. The answer appears after `kex=`.
 
 ```python
 import urllib.request
@@ -98,7 +96,7 @@ On Python 3.14 from `uv`.
 ['kex=X25519MLKEM768']
 ```
 
-Then run it with the Python your app uses, for example `.venv/bin/python check_kex.py`. If it prints `['kex=X25519']`, that environment still uses the old Python.
+Also run it where your app actually runs, such as its Docker image or server. If it prints `['kex=X25519']` there, that Python still uses the weaker encryption.
 
 ## Fix 2: Move Your SSH Login Key Off Elliptic Curves
 
@@ -106,12 +104,12 @@ Then run it with the Python your app uses, for example `.venv/bin/python check_k
 
 You use SSH every time you `git push` to GitHub or log in to a remote server. SSH uses encryption in two places:
 
-- **The connection** keeps what you send private. If it breaks, someone could read your code. On GitHub, it's already post-quantum (see Fix 1).
-- **The login key** proves you are you. If it breaks, someone could push code as you. On GitHub, it's usually Ed25519, an elliptic curve.
+- **The connection** keeps what you send private. If it breaks, someone could read your code. GitHub's SSH connection is already post-quantum (see Fix 1), so it's safe.
+- **The login key** proves you are you. If it breaks, someone could push code as you. On GitHub, it's usually Ed25519, an elliptic curve, so it's at risk.
 
 ![An attacker who breaks the SSH connection, which uses post-quantum mlkem768x25519, could read your code, but that is blocked. An attacker who breaks the login key, which uses Ed25519, an elliptic curve, could push code as you, and that may become possible later.](images/python-encryption-nsa-warning/ssh-connection-vs-login-key.svg)
 
-What does this mean for you? Your SSH login key is most likely Ed25519, an elliptic curve. Anyone can see your public key at `github.com/<username>.keys`, which is harmless today. But if elliptic curves are broken, attackers could work out your private key from it and push code as you.
+What does this mean for you? Anyone can see your public key at `github.com/<username>.keys`. Once elliptic curves are broken, attackers could work out your private key from it and push code as you.
 
 ### How to Fix It
 
@@ -119,7 +117,7 @@ GitHub doesn't accept post-quantum login keys yet, so here are three things you 
 
 - **Switch to an RSA key**, which the NSA still allows. Follow [GitHub's SSH key guide](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent), but create the key with `ssh-keygen -t rsa -b 4096`. Then delete your old Ed25519 key on the [SSH keys page](https://github.com/settings/keys).
 - **Turn on [branch protection](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)**, so a stolen key can't push to `main` without review.
-- **Watch the [GitHub Changelog](https://github.blog/changelog/)** for post-quantum login keys.
+- **Watch the [GitHub Changelog](https://github.blog/changelog/)** for when GitHub starts supporting post-quantum login keys.
 
 ### How to Check Yours
 
