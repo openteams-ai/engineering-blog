@@ -37,7 +37,7 @@ Findings far outnumber fixes. Patrick Garrity at VulnCheck, a company that sells
 
 The severity labels also appear inflated. Severity is usually a CVSS score from 0 to 10, where 7.0 to 8.9 is high and 9.0 and above is critical. In September, Garrity found that Claude rated 91.5% of its findings critical or high. Maintainers rated 51.3% of the same findings that way. An inflated label costs a maintainer time even when the bug is real.
 
-And the work has moved to maintainers. As Chainguard's Dan Lorenc [pointed out](https://www.chainguard.dev/unchained/the-hardest-fork) in May, the process for privately reporting vulnerabilities was designed for a time when finding a serious bug took weeks of expert work. A model, he wrote, can now find hundreds overnight, and many projects have one or two volunteers.
+And the work has moved to maintainers. As Chainguard's Dan Lorenc [pointed out](https://www.chainguard.dev/unchained/the-hardest-fork) in May, the process for privately reporting vulnerabilities was designed for a time when "finding a serious vulnerability took weeks of expert work." A model, he wrote, can now find hundreds overnight, and many projects have one or two volunteers.
 
 At JupyterLab, that meant more than 100 reports. Most held up, though not always at the severity stated. Mike estimates about 80 hours of work so far, by him and others, about 60 of them funded by OpenTeams and Quansight. Some of that went to infrastructure. GitHub's private workspace for security fixes [doesn't run CI](https://docs.github.com/en/code-security/tutorials/fix-reported-vulnerabilities/collaborate-in-a-fork), the automated tests that check each change, so the team set up a separate private repository and kept running out of paid CI minutes.
 
