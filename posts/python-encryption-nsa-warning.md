@@ -8,6 +8,14 @@ authors:
 meta_description: "The NSA says to move to post-quantum encryption now. Check whether your Python, SSH key, and login tokens use the weaker encryption, and fix them."
 ---
 
+<!-- TODO: add the interview video once it is public on YouTube. Replace VIDEO_ID, then remove this comment's opening and closing markers.
+
+Travis and Dharhas from OpenTeams discuss the advisory and what it means for your code:
+
+<iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="Travis and Dharhas on the NSA post-quantum advisory" style="width: 100%; aspect-ratio: 16 / 9; border: 0;" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+
+-->
+
 Do you know that the encryption you use every day may now be at risk?
 
 Encryption runs under almost everything you do. Every query to Snowflake or call to the OpenAI API sends your credentials and gets your data back over an encrypted connection. You rarely see it, because Python, your browser, and your SSH client choose the encryption for you.
