@@ -12,7 +12,7 @@ Do you know that the encryption you use every day may now be at risk?
 
 Encryption runs under almost everything you do. Every query to Snowflake or call to the OpenAI API sends your credentials and gets your data back over an encrypted connection. You rarely see it, because Python, your browser, and your SSH client choose the encryption for you.
 
-Recently, the US National Security Agency (NSA) published an [advisory](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) saying AI labs privately found weaknesses in some encryption currently in use, and told everyone to move to post-quantum encryption immediately. Eight tech companies, including Google, Microsoft, OpenAI, and Anthropic, signed a statement supporting it. Should you be worried and take action?
+Recently, the US National Security Agency (NSA) published an [advisory](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) saying AI labs privately found weaknesses in some encryption currently in use, and told everyone to move to post-quantum encryption immediately. Eight tech companies, including Google, Microsoft, OpenAI, and Anthropic, signed a [statement](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography) supporting it. Should you be worried and take action?
 
 This article helps you check whether you're affected and, if you are, gives you three fixes that take a few minutes each.
 
@@ -183,7 +183,6 @@ Here's a quick reminder of the fixes:
 
 - **[NSA advises immediate transition to post-quantum cryptography](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)** (NSA, 2026): the Dec 2 advisory and the AI-lab disclosures.
 - **[Immediate actions push toward PQC](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF)** (NSA, 2026): the algorithms to inventory and the RSA-3072 and P-384 stopgaps.
-- **[Joint statement from ONCD, NSA, and CISA](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/)** (2026): the assessment that the findings are "not an immediate and widespread threat."
 - **[What to Make of the NSA Advisory](https://words.filippo.io/nsa-advisory/)** (Filippo Valsorda, 2026): the reading that 256-bit elliptic curves are the target.
 - **[Joint statement on post-quantum cryptography](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography)** (Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, Oracle, 2026): industry support for the advisory.
-- **[Inside the 'horrible game of telephone'](https://www.cnn.com/2026/12/05/business/ai-companies-doomsday-forecasts-blind-spot)** (CNN, 2026): how the lattice paper and the advisory got mixed up.
+- **[Inside the 'horrible game of telephone'](https://www.cnn.com/2026/12/05/business/ai-companies-doomsday-forecasts-blind-spot)** (CNN, 2026): how a separate paper and the advisory got mixed up.
