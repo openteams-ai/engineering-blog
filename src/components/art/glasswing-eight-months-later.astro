@@ -1,0 +1,44 @@
+---
+import { plex, navy, softBlue, gold } from "./style";
+
+// Where the work lands: a wide grid of vulnerability reports, and an arrow
+// to the one maintainer who has to check them.
+const cols = 7, rows = 4, pw = 30, ph = 38, gap = 12;
+const gridX = 110, gridY = 70;
+const gridW = cols * pw + (cols - 1) * gap;
+const gridH = rows * ph + (rows - 1) * gap;
+const pages = Array.from({ length: cols * rows }, (_, i) => ({
+	x: gridX + (i % cols) * (pw + gap),
+	y: gridY + Math.floor(i / cols) * (ph + gap),
+}));
+const person = { x: 560, y: gridY + gridH / 2 };
+const arrowX = gridX + gridW + 18;
+const arrowEnd = person.x - 66;
+const labelY = 312;
+---
+
+<svg viewBox="0 0 720 380" class="h-full w-full" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A wide grid of vulnerability reports with an arrow pointing to a single maintainer">
+	<rect x="-300" y="-300" width="1320" height="980" fill={softBlue}/>
+
+	<!-- the reports go to one person -->
+	<path d={`M${arrowX} ${person.y} H${arrowEnd - 14}`} stroke={navy} stroke-width="6" stroke-linecap="round"/>
+	<path d={`M${arrowEnd} ${person.y} l-20 -12 v24 Z`} fill={navy}/>
+
+	<!-- the reports, as small pages -->
+	{pages.map((p) => (
+		<g>
+			<rect x={p.x} y={p.y} width={pw} height={ph} rx="4" fill={navy}/>
+			<rect x={p.x + 6} y={p.y + 9} width={pw - 12} height="4" rx="2" fill="#ffffff" opacity="0.45"/>
+			<rect x={p.x + 6} y={p.y + 18} width={pw - 16} height="4" rx="2" fill="#ffffff" opacity="0.45"/>
+		</g>
+	))}
+
+	<!-- one maintainer -->
+	<circle cx={person.x} cy={person.y - 40} r="28" fill={gold}/>
+	<path d={`M${person.x - 52} ${person.y + 54} A52 46 0 0 1 ${person.x + 52} ${person.y + 54} Z`} fill={gold}/>
+
+	<g font-family={plex} font-size="34" font-weight="600" text-anchor="middle">
+		<text x={gridX + gridW / 2} y={labelY} fill={navy}>reports</text>
+		<text x={person.x} y={labelY} fill={navy}>maintainer</text>
+	</g>
+</svg>
