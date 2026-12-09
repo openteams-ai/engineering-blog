@@ -1,0 +1,33 @@
+---
+import { plex, code, navy, softBlue, gold, goldDeep } from "./style";
+
+// Your encryption is at risk: a Python prompt sends its data through a
+// padlock with a crack running down it, labeled "at risk".
+const ty = 116, tw = 236, th = 140, tx = 64;
+const ay = ty + th / 2, ax1 = tx + tw + 32;
+const lx = 470, lw = 156, ly = 150, lh = 116, lcx = lx + lw / 2;
+---
+
+<svg viewBox="0 0 720 380" class="h-full w-full" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A Python prompt sends data through a cracked padlock labeled at risk">
+	<rect x="-300" y="-300" width="1320" height="980" fill={softBlue}/>
+
+	<!-- the Python prompt -->
+	<rect x={tx} y={ty} width={tw} height={th} rx="16" fill={navy}/>
+	{[0, 1, 2].map((i) => <circle cx={tx + 26 + i * 22} cy={ty + 24} r="6" fill={softBlue} opacity="0.5"/>)}
+	<text x={tx + 26} y={ty + 98} font-family={code} font-size="44" font-weight="500" fill={softBlue}>&gt;&gt;&gt; _</text>
+
+	<!-- the data going out, as three packets that darken toward the lock -->
+	{[0, 1, 2].map((i) => <rect x={ax1 + i * 40} y={ay - 8} width="26" height="16" rx="8" fill={navy} opacity={0.35 + i * 0.3}/>)}
+
+	<!-- the padlock, cracked -->
+	<path d={`M${lcx - 44} ${ly} V${ly - 34} A44 44 0 0 1 ${lcx + 44} ${ly - 34} V${ly}`} fill="none" stroke={goldDeep} stroke-width="16" stroke-linecap="round"/>
+	<rect x={lx} y={ly} width={lw} height={lh} rx="16" fill={gold}/>
+	<circle cx={lcx - 26} cy={ly + 46} r="11" fill={goldDeep}/>
+	<rect x={lcx - 31} y={ly + 48} width="10" height="30" rx="4" fill={goldDeep}/>
+	<path d={`M${lcx + 18} ${ly - 2} L${lcx + 2} ${ly + 34} L${lcx + 28} ${ly + 60} L${lcx + 8} ${ly + 96} L${lcx + 20} ${ly + lh + 2}`} fill="none" stroke={softBlue} stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+
+	<g font-family={plex} font-size="40" font-weight="600" text-anchor="middle">
+		<text x={tx + tw / 2} y="328" fill={navy}>Python</text>
+		<text x={lcx} y="328" fill={goldDeep}>at risk</text>
+	</g>
+</svg>
