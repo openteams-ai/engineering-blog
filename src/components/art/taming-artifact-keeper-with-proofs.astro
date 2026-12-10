@@ -1,0 +1,26 @@
+---
+import { plex, navy, softBlue, solidBlue, blueMut } from "./style";
+
+// The path the post takes: Lean, then TLA+ for timing and ordering, then
+// Kani on the real Rust. Lean is drawn faded: it is being retired.
+const steps = [
+	{ x: 60, label: "Lean", note: "rules first", faded: true },
+	{ x: 280, label: "TLA+", note: "finds the races", faded: false },
+	{ x: 500, label: "Kani", note: "guards the fix", faded: false },
+];
+---
+
+<svg viewBox="0 0 720 380" class="h-full w-full" preserveAspectRatio="xMidYMid meet" role="img" aria-label="From Lean to TLA+ to Kani: TLA+ finds the races, Kani guards the fix">
+	<rect x="-300" y="-300" width="1320" height="980" fill={softBlue}/>
+	<g font-family={plex}>
+		{steps.map((s, i) => (
+			<g opacity={s.faded ? 0.45 : 1}>
+				<rect x={s.x} y="120" width="160" height="96" rx="16" fill={i === 2 ? solidBlue : "#ffffff"}/>
+				<text x={s.x + 80} y="180" font-size="36" font-weight="600" text-anchor="middle" fill={i === 2 ? "#ffffff" : navy}>{s.label}</text>
+				<text x={s.x + 80} y="258" font-size="22" font-weight="500" text-anchor="middle" fill={blueMut}>{s.note}</text>
+			</g>
+		))}
+		<path d="M226 168 H268 M256 156 L268 168 L256 180" stroke={navy} stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+		<path d="M446 168 H488 M476 156 L488 168 L476 180" stroke={navy} stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+	</g>
+</svg>
