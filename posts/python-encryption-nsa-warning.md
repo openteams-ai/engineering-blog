@@ -43,7 +43,7 @@ Today       laptop ──▶ Snowflake    password + customer rows, encrypted   
 Next year   encryption broken       copy decrypted                         <- data exposed
 ```
 
-You may have also seen headlines that post-quantum encryption was broken. That came from a [separate paper](https://www.cnn.com/2026/12/05/business/ai-companies-doomsday-forecasts-blind-spot) showing that breaking it needs a quantum computer too large to build. So this encryption is still safe to use.
+You may have also seen headlines that post-quantum encryption was broken. That came from a [separate paper](https://github.com/anthropics/formal-math/blob/main/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf) showing that breaking it needs a quantum computer too large to build. So this encryption is [still safe to use](https://blog.cloudflare.com/pq-is-still-safe/).
 
 The next three sections show how to check whether you're affected and how to fix it.
 
@@ -193,4 +193,5 @@ Here's a quick reminder of the fixes:
 - **[Immediate actions push toward PQC](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF)** (NSA, 2026): the algorithms to inventory and the RSA-3072 and P-384 stopgaps.
 - **[What to Make of the NSA Advisory](https://words.filippo.io/nsa-advisory/)** (Filippo Valsorda, 2026): the reading that 256-bit elliptic curves are the target.
 - **[Joint statement on post-quantum cryptography](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography)** (Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, Oracle, 2026): industry support for the advisory.
-- **[Inside the 'horrible game of telephone'](https://www.cnn.com/2026/12/05/business/ai-companies-doomsday-forecasts-blind-spot)** (CNN, 2026): how a separate paper and the advisory got mixed up.
+- **[Galactic quasi-polynomial quantum algorithms for integral and module lattices](https://github.com/anthropics/formal-math/blob/main/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf)** (Anthropic, 2026): the separate paper behind the "post-quantum is broken" headlines.
+- **[Post-quantum cryptography is still safe](https://blog.cloudflare.com/pq-is-still-safe/)** (Cloudflare, 2026): why that paper doesn't put post-quantum encryption at risk.
