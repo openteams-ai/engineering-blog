@@ -13,7 +13,9 @@ focus_keyword: formal verification Rust
 
 The result is a big codebase. The backend is well over 300,000 lines of Rust, and the tests are over 700,000 lines on top of that. It's past the point where I can hold it all in my head. The tests have become their own problem: building and running them takes a lot of RAM and compile time, so every test I add slows me down a little more.
 
-Unit tests and end-to-end tests still matter, but they only check the cases someone thought of, and in Rust every one of them has to be compiled. I wanted something in between: more formal than an end-to-end test, cheaper than another compiled test, and able to state what the code must guarantee so a tool can check it, including cases nobody wrote a test for. This post is the path I've taken so far.
+Unit tests and end-to-end tests still matter, but they only check the cases someone thought of, and building and running every compiled test is expensive. I wanted something in between: more formal than an end-to-end test, cheaper than another compiled test, and able to write down what the code must always do, so a tool can check every case automatically, including ones nobody wrote a test for.
+
+This post covers what I've tried so far to check every case, including Lean 4, TLA+ and Kani.
 
 ## Starting with Lean 4
 
@@ -23,26 +25,90 @@ It wasn't wasted effort. Lean found a real security bug, one where a rule was co
 
 The bigger win was what it forced the agents to do. A language model predicts the next token. Left alone, it writes code that looks right. Asking it to state each rule formally turns a vague intention into something written down and reproducible. Another agent can write code against that, and a tool can check it. Once those rules existed as plain sentences, ordinary tests found another 14 bugs. The real value was in writing the rules down.
 
+```mermaid
+graph LR
+    I["A vague intention<br/>'tokens can't grow'"] --> R["Agent states the rule<br/>formally in Lean"]
+    R --> S["The rule is written down<br/>and reproducible"]
+    S --> P{"Lean proof"}
+    P -- "won't go through" --> B["Look closer:<br/>once, a real security bug"]
+    S --> T["Ordinary tests<br/>against the rule"]
+    T --> F["14 more bugs"]
+    style B fill:#dc2626,color:#fff
+    style F fill:#059669,color:#fff
+```
+
 But most Lean material is heavy on math and algorithms, and an artifact registry doesn't look like that. Its hard problems are things like "two requests hit the same record at the same time" and "a background job deletes a file while an upload is reusing it." Lean can express those, but it's slow going, and the agents kept spending time on proof mechanics instead of on the system.
+
+Here's the kind of rule that did fit. A token can mint another token, and a token restricted to some repositories must never produce one that reaches more. In plain English, the theorem below says: start from any credential and follow any sequence of mints; if the final token can reach a repository, the original credential could too.
+
+```lean
+/-- Through any chain of mints, the last token reaches only what the original
+credential reached. -/
+theorem mint_chain_never_widens (cred : Scope)
+    (chain : List (Option (List Repo) × Scope))
+    (hchain : MintChain cred chain) (r : Repo)
+    (hgrant : (lastToken cred chain).grants r) : cred.grants r := by
+  induction chain generalizing cred with
+  | nil => exact hgrant
+  | cons step rest ih =>
+    obtain ⟨requested, minted⟩ := step
+    obtain ⟨hmint, hrest⟩ := hchain
+    exact mint_never_widens cred minted requested hmint r (ih minted hrest hgrant)
+```
+
+Stating the rule is the easy part. Everything after `:= by` is proof mechanics: induction over the chain, resting on a separate lemma (`mint_never_widens`) that proves a single mint is safe. It's short once it works, but getting there is where the agents' time went, and it says nothing new about the registry. Now imagine the same thing for "a purge and an upload overlap": you'd first have to build a model of time, interleaving and crashes in Lean before you could even state the rule. That's the slow going.
 
 ## Switching to TLA+
 
-[TLA+](https://lamport.azurewebsites.net/tla/tla.html) fit much better. You describe the system as steps that can happen in any order, write down what must always be true, and let the model checker try every interleaving. If something can go wrong, it hands you the exact sequence of steps that gets there.
+[TLA+](https://lamport.azurewebsites.net/tla/tla.html) fit much better. You describe the system as steps that can happen in any order, write down what must always be true, and let the model checker (a program that explores every possible ordering) try them all. If something can go wrong, it hands you the exact sequence of steps that gets there.
+
+The difference from Lean is who does the work. In Lean, you (or the agent) write the proof. In TLA+, you write the rules and the checker searches every ordering for you:
+
+```mermaid
+graph LR
+    subgraph lean ["Lean"]
+      L1[State the rule] --> L2[Write the proof<br/>step by step] --> L3[Proof checked]
+    end
+    subgraph tla ["TLA+"]
+      T1[Describe the steps] --> T2[State the rule] --> T3[Checker tries<br/>every ordering] --> T4[Pass, or the exact<br/>steps that break it]
+    end
+```
 
 AWS has used TLA+ on core services like S3 and DynamoDB for over a decade, and [their paper on it](https://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf) is still one of the best arguments for it. The bugs they describe were in how the pieces interacted: a server crashing at the wrong moment, a retry overlapping with a cleanup, a message arriving late. One DynamoDB bug needed a sequence of 35 steps to show up. No one writes a test for that.
 
 Artifact Keeper is a smaller version of the same kind of system. Several servers share one database and one object store. Background jobs clean up storage while uploads come in, a proxy cache fills from upstream registries, and scans finish whenever they finish. Each step looks fine on its own; the problem shows up when two overlap. You need a tool that thinks about all the orderings, not just the one you had in mind.
 
+Here's one ordering TLA+ found, from the first example below. Each step is fine on its own:
+
+```mermaid
+sequenceDiagram
+    participant P as Trash purge
+    participant DB as Database
+    participant U as Upload (same bytes)
+    participant S as Object store
+    P->>DB: Is anything else using this file? No
+    U->>DB: Same bytes already stored, point at that file
+    P->>S: Delete the file
+    Note over U,S: Later, a download of the uploaded package finds no file
+```
+
 I ran it as an audit with Claude Code, one area of the backend at a time: storage cleanup, the proxy cache, job scheduling, quarantine and scanning, replication, and more. So far:
 
-- **35 models**, each a small description of one part of the system.
-- **97 findings.** Most are low severity: about 60 low, 25 medium and a handful high. Many are the same problem seen from different angles, so they group into **25 tracked problems**: 13 public issues and 12 private security advisories.
-- **12 of them reproduced against a running server** with scripts, before anyone touched a fix. A model only tells you something *can* happen. I wanted proof that it *does*.
+| What | Count |
+| --- | --- |
+| Models, each a small description of one part of the system | 35 |
+| Findings | 97 |
+| ↳ low / medium / high severity (the rest informational) | about 60 / 25 / 2 |
+| Tracked problems, after grouping findings that are the same bug seen from different angles | 25 |
+| ↳ public issues / private security advisories | 13 / 12 |
+| Reproduced against a running server with scripts, before any fix | 12 |
+
+The last row matters most to me. A model only tells you something *can* happen. I wanted proof that it *does*.
 
 Two public examples:
 
 - **The trash purge could delete a file someone was still using** ([#6968](https://github.com/artifact-keeper/artifact-keeper/issues/6968)). Artifact Keeper stores identical files once. The purge checked whether anything else still used a file, then deleted it. If an upload of the same bytes landed in between, it pointed at a file that no longer existed. The fix makes the purge take the same lock the storage cleanup already took ([#6986](https://github.com/artifact-keeper/artifact-keeper/pull/6986)).
-- **A background job could keep working after it lost its lock** ([#6973](https://github.com/artifact-keeper/artifact-keeper/issues/6973)). Jobs renew a lease while they run. If renewing kept failing, the job kept going anyway, past the point where another server could take over. The fix stops the job when its lease may have run out ([#6984](https://github.com/artifact-keeper/artifact-keeper/pull/6984)).
+- **A background job could keep working after it lost its lock** ([#6973](https://github.com/artifact-keeper/artifact-keeper/issues/6973)). Jobs hold a lease, a lock that expires unless it's renewed, while they run. If renewing kept failing, the job kept going anyway, past the point where another server could take over. The fix stops the job when its lease may have run out ([#6984](https://github.com/artifact-keeper/artifact-keeper/pull/6984)).
 
 Some findings are security issues. Those are being fixed privately and will be disclosed with the release that fixes them, so I'm not describing them here yet.
 
@@ -52,7 +118,7 @@ Looking back, I think TLA+ would have found the Lean bugs faster too. So I'm mov
 
 Reproducibility is the part I care about most. A script that shows a bug on a real server, and a model that CI re-checks on every change, are things anyone can run again. That's worth more than a finding that lives in one person's head or one agent's context window.
 
-The models live in [`formal/tla/`](https://github.com/artifact-keeper/artifact-keeper/tree/main/formal/tla) and CI checks them on every change. Each has a configuration for the code as it was built, which must fail, and the code as it's fixed, which must pass. The model records both the bug and the fix.
+The public models live in [`formal/tla/`](https://github.com/artifact-keeper/artifact-keeper/tree/main/formal/tla) and CI checks them on every change. Each has a configuration for the code as it was built, which must fail, and the code as it's fixed, which must pass. The model records both the bug and the fix.
 
 That's what a person can actually review: here is the sequence of steps that breaks the old design, and here is the same check passing on the fixed one. It's how I've kept building quickly while letting other people contribute with confidence.
 
@@ -62,9 +128,9 @@ TLA+ is a double-edged sword. It doesn't care what language you implement in. Th
 
 I'll be honest about how I picked it. Before I'd heard of the project below, I asked Claude what could replace Lean on real Rust. It recommended [Kani](https://github.com/model-checking/kani), and I opened an [issue](https://github.com/artifact-keeper/artifact-keeper/issues/6830) to adopt it.
 
-Then someone shared [Verify Rust std](https://github.com/model-checking/verify-rust-std) with me. It's an effort backed by AWS and the Rust Foundation to prove the Rust standard library is memory safe. It's a set of public challenges, and it's tool agnostic: proofs there use Kani, [Flux](https://github.com/flux-rs/flux), [ESBMC](https://github.com/esbmc/esbmc), [KMIR](https://github.com/runtimeverification/mir-semantics) and [VeriFast](https://github.com/verifast/verifast). There was Kani, doing exactly what I wanted on hard code. Seeing a tool used for real did more for my trust than any recommendation. The solved challenges showed me how small real proofs on real Rust can be. Most of the other tools target `unsafe` code, and Artifact Keeper's bugs are wrong rules, not bad pointers.
+Then someone shared [Verify Rust std](https://github.com/model-checking/verify-rust-std) with me. It's an effort backed by AWS and the Rust Foundation to prove the Rust standard library is memory safe. It's a set of public challenges, and it's tool agnostic: proofs there use Kani, [Flux](https://github.com/flux-rs/flux), [ESBMC](https://github.com/esbmc/esbmc), [KMIR](https://github.com/runtimeverification/mir-semantics) and [VeriFast](https://github.com/verifast/verifast). There was Kani, doing exactly what I wanted on hard code. Seeing a tool used for real did more for my trust than any recommendation. The solved challenges showed me how small real proofs on real Rust can be. Most of the other tools target Rust's `unsafe` code, where memory bugs live, and Artifact Keeper's bugs are wrong rules, not memory errors.
 
-Kani works on the real Rust, not a copy of it. You write a small harness that says "for every possible input, this must hold," and Kani checks all of them. The trick that makes it practical in a big backend is to pull each security decision into a small pure function that the handler calls, then prove that function. The handler can't drift from the proof, because the proof is about the code the handler runs.
+Kani works on the real Rust, not a copy of it. You write a small harness (a test-like function) that says "for every possible input, this must hold," and Kani checks all of them. The trick that makes it practical in a big backend is to pull each security decision into a small pure function that the handler calls, then prove that function. The handler can't drift from the proof, because the proof is about the code the handler runs.
 
 There are seven Kani pull requests open right now, plus one to run them in CI. They cover the quarantine download gate, so an artifact still waiting on its scan is never served ([#6997](https://github.com/artifact-keeper/artifact-keeper/pull/6997)); admin and listing rules for tokens restricted to some repositories ([#7010](https://github.com/artifact-keeper/artifact-keeper/pull/7010)); token scopes, guest access and expiry ([#7014](https://github.com/artifact-keeper/artifact-keeper/pull/7014), [#7016](https://github.com/artifact-keeper/artifact-keeper/pull/7016)); scan results, age gates and address checks ([#6998](https://github.com/artifact-keeper/artifact-keeper/pull/6998)); and arithmetic that's easy to get wrong, like byte ranges, upload part sizes and paging offsets ([#7019](https://github.com/artifact-keeper/artifact-keeper/pull/7019), [#7005](https://github.com/artifact-keeper/artifact-keeper/pull/7005)).
 
@@ -93,7 +159,7 @@ Two rules apply to every check, and they matter more than any single tool:
 ## Where I've landed
 
 - **Kani** for rules inside a single function, proved on the real Rust. This is now the main tool.
-- **TLA+** for timing and ordering: races, leases, background jobs and cleanup. The 35 audit models stay, checked in CI.
+- **TLA+** for timing and ordering: races, leases, background jobs and cleanup. The audit models stay, and the public ones are checked in CI.
 - **Quint** for new timing and ordering specs, because its traces can be replayed against the real code.
 - **Lean 4** only where nothing else can express the rule, like a guarantee that must hold for a chain of steps of any length.
 
