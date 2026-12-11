@@ -9,7 +9,7 @@ meta_description: "You can't review every line an agent writes, but you can revi
 focus_keyword: formal verification Rust
 ---
 
-[Artifact Keeper](https://github.com/artifact-keeper/artifact-keeper) is an open source artifact registry I maintain, written in Rust, supporting dozens of package formats. I'll be upfront: almost all of its code was written by AI agents. I designed and architected it, and more than a hundred contributors have reviewed and shaped it, but agents wrote most of the lines. That's just how a lot of software gets built now.
+[Artifact Keeper](https://github.com/artifact-keeper/artifact-keeper) is an open source artifact registry I maintain, written in Rust, supporting dozens of package formats. I'll be upfront: almost all of its code was written by AI agents. I designed and architected it, and more than a hundred people have filed issues, reviewed and shaped it, but agents wrote most of the lines. That's just how a lot of software gets built now.
 
 The result is a big codebase. The backend is well over 300,000 lines of Rust, and the tests are over 700,000 lines on top of that. It's past the point where I can hold it all in my head. The tests have become their own problem: building and running them takes a lot of RAM and compile time, so every test I add slows me down a little more.
 
@@ -96,18 +96,18 @@ I ran it as an audit with Claude Code, one area of the backend at a time: storag
 
 | What | Count |
 | --- | --- |
-| Models, each a small description of one part of the system | 35 |
-| Findings | 97 |
-| ↳ low / medium / high severity (the rest informational) | about 60 / 25 / 2 |
+| Models, each a small description of one part of the system | 39 |
+| Findings | 98 |
+| ↳ low / medium / high severity (the rest informational or notes) | about 60 / 26 / 2 |
 | Tracked problems, after grouping findings that are the same bug seen from different angles | 25 |
 | ↳ public issues / private security advisories | 13 / 12 |
-| Reproduced against a running server with scripts, before any fix | 12 |
+| Reproduced with scripts before any fix (one of them in SQL alone) | 9 |
 
 The last row matters most to me. A model only tells you something *can* happen. I wanted proof that it *does*.
 
 Two public examples:
 
-- **The trash purge could delete a file someone was still using** ([#6968](https://github.com/artifact-keeper/artifact-keeper/issues/6968)). Artifact Keeper stores identical files once. The purge checked whether anything else still used a file, then deleted it. If an upload of the same bytes landed in between, it pointed at a file that no longer existed. The fix makes the purge take the same lock the storage cleanup already took ([#6986](https://github.com/artifact-keeper/artifact-keeper/pull/6986)).
+- **The trash purge could delete a file someone was still using** ([#6968](https://github.com/artifact-keeper/artifact-keeper/issues/6968)). Artifact Keeper stores identical files once. The purge checked whether anything else still used a file, then deleted it. If an upload of the same bytes landed in between, it pointed at a file that no longer existed. The fix routes the purge through the same lock and deletion journal the storage cleanup already used ([#6986](https://github.com/artifact-keeper/artifact-keeper/pull/6986)).
 - **A background job could keep working after it lost its lock** ([#6973](https://github.com/artifact-keeper/artifact-keeper/issues/6973)). Jobs hold a lease, a lock that expires unless it's renewed, while they run. If renewing kept failing, the job kept going anyway, past the point where another server could take over. The fix stops the job when its lease may have run out ([#6984](https://github.com/artifact-keeper/artifact-keeper/pull/6984)).
 
 Some findings are security issues. Those are being fixed privately and will be disclosed with the release that fixes them, so I'm not describing them here yet.
@@ -134,7 +134,15 @@ Kani works on the real Rust, not a copy of it. You write a small harness (a test
 
 There are seven Kani pull requests open right now, plus one to run them in CI. They cover the quarantine download gate, so an artifact still waiting on its scan is never served ([#6997](https://github.com/artifact-keeper/artifact-keeper/pull/6997)); admin and listing rules for tokens restricted to some repositories ([#7010](https://github.com/artifact-keeper/artifact-keeper/pull/7010)); token scopes, guest access and expiry ([#7014](https://github.com/artifact-keeper/artifact-keeper/pull/7014), [#7016](https://github.com/artifact-keeper/artifact-keeper/pull/7016)); scan results, age gates and address checks ([#6998](https://github.com/artifact-keeper/artifact-keeper/pull/6998)); and arithmetic that's easy to get wrong, like byte ranges, upload part sizes and paging offsets ([#7019](https://github.com/artifact-keeper/artifact-keeper/pull/7019), [#7005](https://github.com/artifact-keeper/artifact-keeper/pull/7005)).
 
-To make sure each harness actually tests something, I deliberately break the code in small ways (mutants) and confirm the harness catches every one. This is the step I'd never skip. A proof that still passes when you break the code isn't proving anything, and an agent will happily write you one of those.
+To make sure each harness actually tests something, I deliberately break the code in small ways (mutants) and confirm the harness catches every one. This is the step I'd never skip. A proof that still passes when you break the code isn't proving anything, and an agent will happily write you one of those. Across the open pull requests that's 76 harnesses, and in local runs all 96 mutants are caught; CI will confirm once they merge.
+
+Kani found real bugs on the way, all in arithmetic on extreme inputs:
+
+- **A security score that wrapped around.** The score was computed in 32-bit arithmetic, so an artifact with a huge number of findings could wrap to a *good* score. It's 64-bit now ([#6998](https://github.com/artifact-keeper/artifact-keeper/pull/6998)).
+- **Paging that went wrong at the edges.** A very large page number wrapped to the wrong offset, a page of zero or less reached the database as a negative offset, and a page size of zero on the migration listings divided by zero ([#7005](https://github.com/artifact-keeper/artifact-keeper/pull/7005)).
+- **Overflows near the top of the range.** An oversized network prefix underflowed in the address checks, and the multipart upload math could overflow near the largest 64-bit value. Neither is reachable through today's callers, but both were one caller away from a bug.
+
+Kani also caught the agent once. Its first fix for the paging offset still overflowed for two large inputs, and Kani refuted it.
 
 ## No silver bullet
 
@@ -163,7 +171,7 @@ Two rules apply to every check, and they matter more than any single tool:
 - **Quint** for new timing and ordering specs, because its traces can be replayed against the real code.
 - **Lean 4** only where nothing else can express the rule, like a guarantee that must hold for a chain of steps of any length.
 
-TLA+ found where the bugs are, and Kani keeps the fixes honest. With 97 findings in hand, I've paused writing new models. Each fix now pulls the rule it repairs into a small function with a Kani proof, which guards that rule on every change. TLA+ comes back out for new concurrent features, like syncing between registries.
+TLA+ found where the bugs are, and Kani keeps the fixes honest. With 98 findings in hand, I've paused writing new models. Each fix now pulls the rule it repairs into a small function with a Kani proof, which guards that rule on every change. TLA+ comes back out for new concurrent features, like syncing between registries.
 
 Proofs are the start, not the end. The models told me where to look. What made the work trustworthy was the chain after: reproduce the bug on a running server, write a test that fails on the old code and passes on the fix, and have several independent reviewers try to break the fix. That review caught problems in my own fixes twice, including one fix that opened a new hole. And once a finding is confirmed, search for the same pattern everywhere. Agent-written code repeats itself, and a bug in one place is often a bug in ten.
 
