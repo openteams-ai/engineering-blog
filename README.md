@@ -16,10 +16,12 @@ Changing the site's code or settings? See [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Guest Posts
 
-Only people with write access can open pull requests here. If you're a guest author, or an OpenTeams member with read-only access:
+Guest posts are for OpenTeams colleagues who aren't in the GitHub org.
+
+Only people with write access can open pull requests here. If you're an invited OpenTeams colleague, or an OpenTeams org member with read-only access:
 
 1. Open a [Request write access](https://github.com/openteams-ai/engineering-blog/issues/new?template=request-write-access.yml) issue. OpenTeams members get write access within a minute, and the issue closes itself.
-2. Guests only: if the admin approves, accept the email invite from GitHub.
+2. Guests only: name the OpenTeams org member who invited you, or the request is closed automatically. If the admin approves, accept the email invite from GitHub.
 3. Follow the [Writing Guide](#writing-guide).
 
 ## Reviewing Posts
