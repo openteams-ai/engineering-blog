@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 345" role="img" aria-label="An attacker who tries to break the SSH connection, which uses post-quantum mlkem768x25519, wants to read your code, and is blocked. An attacker who tries to break the login key, which uses Ed25519, an elliptic curve, wants to push code as you, which may become possible later.">
+	<defs>
+		<marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+			<path d="M0 0L10 5L0 10Z" fill="#c3d2f4"/>
+		</marker>
+	</defs>
+	<style>
+		text { font-family: "IBM Plex Sans", "Inter Tight", Helvetica, Arial, sans-serif; fill: #e8edff; font-size: 18px; }
+		.muted { fill: #9aa8c7; }
+		.bold { font-weight: 600; }
+		.mid { text-anchor: middle; }
+		.box { fill: #0b2152; stroke: #5b6b94; stroke-width: 1.5; }
+		.link { stroke: #c3d2f4; stroke-width: 1.5; fill: none; }
+		.pq { fill: #bef6b7; }
+		.ec { fill: #FF8A69; }
+		.chip { fill: #041437; font-weight: 600; text-anchor: middle; }
+		.good { fill: #bef6b7; font-weight: 600; }
+		.bad { fill: #FF8A69; font-weight: 600; }
+	</style>
+
+	<rect width="780" height="345" rx="12" fill="#041437"/>
+
+	<!-- column headers -->
+	<text x="295" y="34" class="muted mid">tries to break</text>
+	<text x="436" y="34" class="muted">to</text>
+	<text x="610" y="34" class="muted">result</text>
+
+	<!-- attacker -->
+	<rect x="24" y="152" width="120" height="70" rx="10" class="box"/>
+	<text x="84" y="193" class="bold mid">attacker</text>
+	<path d="M144 187 H164 V112 H186" class="link" marker-end="url(#head)"/>
+	<path d="M164 187 V262 H186" class="link" marker-end="url(#head)"/>
+
+	<!-- connection -->
+	<rect x="190" y="50" width="210" height="124" rx="10" class="box"/>
+	<text x="295" y="80" class="bold mid">connection</text>
+	<rect x="208" y="94" width="174" height="34" rx="17" class="pq"/>
+	<text x="295" y="117" class="chip">mlkem768x25519</text>
+	<text x="295" y="156" class="muted mid">post-quantum</text>
+
+	<path d="M400 112 H426" class="link" marker-end="url(#head)"/>
+	<text x="436" y="118">read your code</text>
+	<text x="610" y="118" class="good">blocked</text>
+
+	<!-- login key -->
+	<rect x="190" y="200" width="210" height="124" rx="10" class="box"/>
+	<text x="295" y="230" class="bold mid">login key</text>
+	<rect x="245" y="244" width="100" height="34" rx="17" class="ec"/>
+	<text x="295" y="267" class="chip">Ed25519</text>
+	<text x="295" y="306" class="muted mid">elliptic curve</text>
+
+	<path d="M400 262 H426" class="link" marker-end="url(#head)"/>
+	<text x="436" y="268">push code as you</text>
+	<text x="610" y="268" class="bad">possible later</text>
+</svg>
