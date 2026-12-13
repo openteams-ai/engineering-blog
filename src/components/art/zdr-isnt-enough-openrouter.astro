@@ -1,0 +1,44 @@
+---
+import { plex, softBlue, darkNavy, gold, greenOnNavy } from "./style";
+
+// The key escapes: a prompt holding a key runs along its timeline to
+// "deleted", but at "copied" a gold line curves away and ends in the key,
+// which outlives the deletion.
+const y = 236, x0 = 92, xCopy = 300, xDel = 568, r = 28;
+const yCopy = 120, lineEnd = 574, shaftX = 592, bowX = 654, bowR = 20;
+---
+
+<svg viewBox="0 0 720 380" class="h-full w-full" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A prompt holding a key is copied first and deleted later; the copied key keeps going after the prompt is deleted">
+	<rect x="-300" y="-300" width="1320" height="980" fill={darkNavy}/>
+
+	<!-- the prompt, as a page with a small key on it -->
+	<path d={`M${x0 - 30} ${y - 40} h40 l20 20 v54 a6 6 0 0 1 -6 6 h-54 a6 6 0 0 1 -6 -6 v-68 a6 6 0 0 1 6 -6 Z`} fill={softBlue}/>
+	{[-12, 4].map((dy) => <rect x={x0 - 20} y={y + dy - 2} width="36" height="6" rx="3" fill={darkNavy}/>)}
+	<circle cx={x0 - 12} cy={y + 22} r="7" fill="none" stroke={gold} stroke-width="5"/>
+	<rect x={x0 - 6} y={y + 20} width="22" height="5" rx="2" fill={gold}/>
+
+	<!-- the prompt's own line, which ends at "deleted" -->
+	<line x1={x0 + 48} y1={y} x2={xDel - r} y2={y} stroke={softBlue} stroke-width="10" stroke-linecap="round"/>
+
+	<!-- the copy curves away from "copied" and carries the key past the deletion -->
+	<path d={`M${xCopy} ${y - r} C${xCopy} ${y - 96} ${xCopy + 60} ${yCopy} ${xCopy + 140} ${yCopy} H${lineEnd}`} fill="none" stroke={gold} stroke-width="10" stroke-linecap="round"/>
+
+	<!-- the copied key: teeth on the left, bow on the right -->
+	<rect x={shaftX} y={yCopy - 5} width={bowX - shaftX - bowR + 4} height="10" rx="3" fill={gold}/>
+	<rect x={shaftX + 3} y={yCopy + 3} width="8" height="13" rx="2" fill={gold}/>
+	<rect x={shaftX + 16} y={yCopy + 3} width="8" height="9" rx="2" fill={gold}/>
+	<circle cx={bowX} cy={yCopy} r={bowR} fill={gold}/>
+	<circle cx={bowX} cy={yCopy} r="7" fill={darkNavy}/>
+
+	<!-- copied -->
+	<circle cx={xCopy} cy={y} r={r} fill={gold}/>
+	<!-- deleted, with a check -->
+	<circle cx={xDel} cy={y} r={r} fill={greenOnNavy}/>
+	<path d={`M${xDel - 12} ${y} l8 10 l17 -20`} fill="none" stroke={darkNavy} stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+	<g font-family={plex} font-size="40" font-weight="600" text-anchor="middle">
+		<text x={x0 - 4} y={y + 92} fill={softBlue}>prompt</text>
+		<text x={xCopy} y={y + 92} fill={gold}>copied</text>
+		<text x={xDel} y={y + 92} fill={greenOnNavy}>deleted</text>
+	</g>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 340" role="img" aria-label="Two flows. What ZDR promises: the prompt goes to the provider, then the model, then it is deleted. What Dragos found: the same path, but an attacker copies the prompt at the provider before it reaches the model, so the attacker still has a copy after the prompt is deleted.">
+	<defs>
+		<marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+			<path d="M0 0L10 5L0 10Z" fill="#c3d2f4"/>
+		</marker>
+		<marker id="headBad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+			<path d="M0 0L10 5L0 10Z" fill="#FF8A69"/>
+		</marker>
+	</defs>
+	<style>
+		text { font-family: "IBM Plex Sans", "Inter Tight", Helvetica, Arial, sans-serif; fill: #e8edff; font-size: 18px; text-anchor: middle; dominant-baseline: central; }
+		.row { fill: #9aa8c7; text-anchor: start; }
+		.pill { fill: #0b2257; stroke: #c3d2f4; stroke-width: 1.5; }
+		.good { fill: #0b2257; stroke: #22a06b; stroke-width: 2; }
+		.bad { fill: #0b2257; stroke: #FF8A69; stroke-width: 2; }
+		.arrow { stroke: #c3d2f4; stroke-width: 1.5; marker-end: url(#head); }
+		.leak { stroke: #FF8A69; stroke-width: 2; marker-end: url(#headBad); }
+	</style>
+
+	<rect width="780" height="340" rx="12" fill="#041437"/>
+
+	<!-- row 1: what ZDR promises -->
+	<text x="35" y="34" class="row">What ZDR promises</text>
+	<rect x="35" y="58" width="140" height="44" rx="8" class="pill"/>
+	<text x="105" y="80">prompt</text>
+	<line x1="179" y1="80" x2="221" y2="80" class="arrow"/>
+	<rect x="225" y="58" width="140" height="44" rx="8" class="pill"/>
+	<text x="295" y="80">provider</text>
+	<line x1="369" y1="80" x2="411" y2="80" class="arrow"/>
+	<rect x="415" y="58" width="140" height="44" rx="8" class="pill"/>
+	<text x="485" y="80">model</text>
+	<line x1="559" y1="80" x2="601" y2="80" class="arrow"/>
+	<rect x="605" y="58" width="140" height="44" rx="8" class="good"/>
+	<text x="663" y="80">deleted</text>
+	<path d="M712 80 l6 6 l12 -13" fill="none" stroke="#22a06b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+	<!-- row 2: what Dragos found -->
+	<text x="35" y="160" class="row">What Dragos found</text>
+	<rect x="35" y="184" width="140" height="44" rx="8" class="pill"/>
+	<text x="105" y="206">prompt</text>
+	<line x1="179" y1="206" x2="221" y2="206" class="arrow"/>
+	<rect x="225" y="184" width="140" height="44" rx="8" class="pill"/>
+	<text x="295" y="206">provider</text>
+	<line x1="369" y1="206" x2="411" y2="206" class="arrow"/>
+	<rect x="415" y="184" width="140" height="44" rx="8" class="pill"/>
+	<text x="485" y="206">model</text>
+	<line x1="559" y1="206" x2="601" y2="206" class="arrow"/>
+	<rect x="605" y="184" width="140" height="44" rx="8" class="pill"/>
+	<text x="675" y="206">deleted</text>
+
+	<!-- the leak -->
+	<line x1="295" y1="230" x2="295" y2="268" class="leak"/>
+	<rect x="190" y="272" width="210" height="44" rx="8" class="bad"/>
+	<text x="282" y="294">attacker's copy</text>
+	<path d="M374 287 l14 14 M388 287 l-14 14" stroke="#FF8A69" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

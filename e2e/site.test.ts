@@ -101,7 +101,16 @@ async function open(page: Page, path: string): Promise<string[]> {
 		await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
 	});
 	if (await page.$("code.language-mermaid, .doodle-diagram")) {
-		await page.waitForSelector(".doodle-diagram svg", { timeout: 20_000 });
+		// Every diagram finished: mermaid first puts in a sizing SVG with no
+		// viewBox, and the page grows when the real drawing replaces it.
+		await page.waitForFunction(
+			() => {
+				const diagrams = [...document.querySelectorAll(".doodle-wrap > .doodle-diagram")];
+				return diagrams.length > 0 && diagrams.every((d) => d.querySelector("svg[viewBox]"));
+			},
+			null,
+			{ timeout: 20_000 },
+		);
 	}
 	return problems;
 }
@@ -560,4 +569,118 @@ describe.concurrent("table of contents", () => {
 		expect(result.reopened.tocVisible).toBe(true);
 		expect(result.reopened.width).toBe(result.before);
 	});
+
+	it("draws the progress line down the rail in step with the scroll", async ({ expect }) => {
+		const path = await tocPage();
+		const result = await withPage(
+			async (page) => {
+				await open(page, path);
+				const centres = await railCentres(page);
+				const steps: number[] = [];
+				for (let i = 1; i < 8; i++) {
+					const [from, to] = await headingTriggers(page);
+					await scrollAndDraw(page, from + ((to - from) * i) / 8);
+					steps.push(await lineEnd(page));
+				}
+				await scrollAndDraw(page, await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight));
+				const atBottom = await lineEnd(page);
+				const activeAtBottom = await page.locator("#toc-list a.active").textContent();
+				await scrollAndDraw(page, 0);
+				const backAtTop = await lineEnd(page);
+				const lastLink = await page.locator("#toc-list a").last().textContent();
+				return { centres, steps, atBottom, backAtTop, activeAtBottom, lastLink };
+			},
+			{ viewport: { width: 1440, height: 900 } },
+		);
+		const [first, second] = result.centres;
+		for (const [i, end] of result.steps.entries()) {
+			expect(end).toBeGreaterThan(first);
+			expect(end).toBeLessThan(second);
+			if (i > 0) expect(end).toBeGreaterThan(result.steps[i - 1]);
+		}
+		expect(result.atBottom).toBeCloseTo(result.centres.at(-1)!, 1);
+		expect(result.activeAtBottom).toBe(result.lastLink);
+		expect(result.backAtTop).toBe(0);
+	});
 });
+
+// Whether a title wraps differently when its link is active depends on the
+// title, so every post with a rail is checked.
+const railPosts = (
+	await Promise.all(
+		pages.map(async (path) => ((await (await fetch(ORIGIN + path)).text()).includes('id="toc"') ? path : null)),
+	)
+).filter((path) => path !== null);
+
+describe.concurrent("table of contents on every post", () => {
+	for (const path of railPosts) {
+		it(`${path}: the line meets each link as its heading is reached, and the rail never reflows`, async ({ expect }) => {
+			const result = await withPage(
+				async (page) => {
+					await open(page, path);
+					const atTop = await railCentres(page);
+					const atHeadings: { end: number; active: number; centres: number[] }[] = [];
+					for (let i = 0; ; i++) {
+						const trigger = (await headingTriggers(page))[i];
+						const bottom = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+						if (trigger === undefined || trigger >= bottom) break;
+						// Rounded up: the page scrolls in whole pixels.
+						await scrollAndDraw(page, Math.ceil(trigger));
+						const active = await page.$$eval("#toc-list a", (links) => links.findIndex((a) => a.classList.contains("active")));
+						atHeadings.push({ end: await lineEnd(page), active, centres: await railCentres(page) });
+					}
+					return { atTop, atHeadings };
+				},
+				{ viewport: { width: 1440, height: 900 } },
+			);
+			expect(result.atHeadings.length).toBeGreaterThan(0);
+			for (const [i, at] of result.atHeadings.entries()) {
+				expect(at.centres).toEqual(result.atTop);
+				expect(at.active).toBe(i);
+				expect(at.end).toBeGreaterThan(at.centres[i] - 0.01);
+				expect(at.end).toBeLessThan(at.centres[i] + 1);
+			}
+		});
+	}
+});
+
+/** Scroll, then let the rail draw (it updates on the next frame). */
+async function scrollAndDraw(page: Page, top: number): Promise<void> {
+	await page.evaluate(async (top) => {
+		window.scrollTo({ top, behavior: "instant" });
+		await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+	}, top);
+}
+
+/** Where the rail's progress line ends, px from the top of the list, as drawn. */
+function lineEnd(page: Page): Promise<number> {
+	return page.evaluate(() => {
+		const transform = getComputedStyle(document.getElementById("toc-list")!, "::before").transform;
+		return transform === "none" ? 0 : new DOMMatrix(transform).d;
+	});
+}
+
+/** Vertical centre of each rail link, px from the top of the list. */
+function railCentres(page: Page): Promise<number[]> {
+	return page.evaluate(() => {
+		const list = document.getElementById("toc-list")!;
+		const top = list.getBoundingClientRect().top;
+		return [...list.querySelectorAll("a")].map((a) => {
+			const r = a.getBoundingClientRect();
+			return r.top + r.height / 2 - top;
+		});
+	});
+}
+
+/**
+ * Where the page is scrolled when each heading reaches the top of the
+ * reading area. Read afresh each time: diagrams finish drawing late and
+ * move the headings below them.
+ */
+function headingTriggers(page: Page): Promise<number[]> {
+	return page.evaluate(() =>
+		[...document.querySelectorAll<HTMLElement>(".editorial-content h2")].map(
+			(h) => h.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(h).scrollMarginTop),
+		),
+	);
+}
