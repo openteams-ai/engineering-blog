@@ -107,16 +107,18 @@ Your business depends on conda-forge's packages, and they depend on volunteer ti
 
 Money buys things volunteers can't provide on their own. GPU builds are a good example. Free CI services don't have GPUs, and they cap builds at six hours, which packages like PyTorch and TensorFlow routinely ran past. Maintainers ended up building them on their own machines. Then an anonymous donor offered six NVIDIA V100 GPUs. conda-forge is volunteer-run and couldn't take the hardware directly, so Quansight agreed to run the service. MetroStar hosted the server at no cost, and a NumFOCUS Small Development Grant paid for the integrations. When Jaime Rodríguez-Guerra [wrote up how it was built](https://www.quansight.com/blog/building-a-gpu-ci-service-for-conda-forge) in August 2024, it had logged more than 300,000 build minutes.
 
-That service is gone now. The data center hosting the server closed, and conda-forge shut it down on March 13, 2026, after almost three years. Namespace, Blacksmith and Depot stepped in to sponsor runners for long CPU builds. For GPU builds, conda-forge wrote, "We have not found a replacement for the GPU jobs, but we are still searching!"
+That service is gone now. The data center hosting the server closed, and conda-forge shut it down on March 13, 2026, after almost three years. Namespace, Blacksmith and Depot stepped in to sponsor runners for long CPU builds. GPU builds were harder to replace, and conda-forge spent months looking at options.
 
-If your company can provide GPU CI, [their post](https://conda-forge.org/blog/2026/06/17/large-runners-gha/) lists what they need, with an email for offers. Otherwise, smaller things add up:
+OpenTeams now runs GPU CI for conda-forge and for SciPy. Our engineers donate the time to build and run it. One of our clients, who wants to support conda-forge, pays for the machines on [Hetzner](https://www.hetzner.com/). The runners are provisioned through [Cirun](https://cirun.io/), a CI runner service built by one of our engineers.
+
+If your company can provide CI capacity or cover costs like these, [conda-forge's post on large runners](https://conda-forge.org/blog/2026/06/17/large-runners-gha/) explains how they use sponsored runners, with an email for offers. Otherwise, smaller things add up:
 
 - Donate through [conda-forge's Open Collective](https://opencollective.com/conda-forge). NumFOCUS is its fiscal sponsor.
 - Offer cloud credits, hardware or hosting for CI.
 - Give your engineers paid time to review staged-recipes pull requests.
 - When you budget for packaging work, budget for review and maintenance too.
 
-If you'd like help getting a package onto conda-forge and keeping it maintained, [OpenTeams can help: link to contact page].
+If you'd like help getting a package onto conda-forge and keeping it maintained, [OpenTeams can help](https://openteams.com/contact-us/).
 
 ## In short
 
