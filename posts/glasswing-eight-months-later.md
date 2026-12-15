@@ -5,7 +5,7 @@ date: 2026-12-09T09:00:00-05:00
 topic: python-tooling
 authors:
   - daina-bouquin
-meta_description: "Eight months after Glasswing: what AI vulnerability scanning did for open source, what it cost maintainers, and where supply chain security stands."
+meta_description: "What AI vulnerability scanning did for open source, what it cost maintainers, and where supply chain security stands."
 focus_keyword: glasswing
 ---
 
