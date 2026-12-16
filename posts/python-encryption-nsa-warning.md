@@ -8,10 +8,6 @@ authors:
 meta_description: "The NSA says to move to post-quantum encryption now. Check whether your Python, SSH key, and login tokens use the weaker encryption, and fix them."
 ---
 
-Travis and Dharhas from OpenTeams discuss the advisory and what it means for your code.
-
-<iframe src="https://www.youtube-nocookie.com/embed/nozG1Sa82fE" title="Owning Your AI: Travis Oliphant and Dharhas Pothina" style="width: 100%; aspect-ratio: 16 / 9; border: 0;" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
-
 Do you know that the encryption you use every day may now be at risk?
 
 Encryption runs under almost everything you do. Every query to Snowflake or call to the OpenAI API sends your credentials and gets your data back over an encrypted connection. You rarely see it, because Python, your browser, and your SSH client choose the encryption for you.
@@ -19,6 +15,10 @@ Encryption runs under almost everything you do. Every query to Snowflake or call
 Recently, the US National Security Agency (NSA) published an [advisory](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) saying AI labs privately found weaknesses in some encryption currently in use, and told everyone to move to post-quantum encryption immediately. Eight tech companies, including Google, Microsoft, OpenAI, and Anthropic, signed a [statement](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography) supporting it. Should you be worried and take action?
 
 This article helps you check whether you're affected and, if you are, gives you three fixes that take a few minutes each.
+
+For more on what recent AI news means for cybersecurity, watch this 15-minute conversation between OpenTeams founder Travis Oliphant and CTO Dharhas Pothina.
+
+<iframe src="https://www.youtube-nocookie.com/embed/nozG1Sa82fE" title="Owning Your AI: Travis Oliphant and Dharhas Pothina" style="width: 100%; aspect-ratio: 16 / 9; border: 0; margin: 1.5rem 0 2rem;" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
 
 ## What Encryption Is at Risk, and Why Act Now?
 
