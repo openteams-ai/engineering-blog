@@ -7,13 +7,15 @@ body:
       value: |
         Only people with write access can open pull requests in this repo. Tell us a bit about the post you'd like to write, and a repo admin will follow up here.
 
+        Guest posts are only for OpenTeams colleagues who aren't in the GitHub org. We don't accept posts from people outside OpenTeams. Guests must name the OpenTeams org member who invited them, or the request is closed automatically.
+
   - type: dropdown
     id: affiliation
     attributes:
       label: Who are you?
       options:
         - OpenTeams member with read-only access
-        - Guest author outside OpenTeams
+        - OpenTeams colleague not in the GitHub org
     validations:
       required: true
 
@@ -28,5 +30,5 @@ body:
     id: contact
     attributes:
       label: OpenTeams contact
-      description: Optional. The GitHub handle of someone at OpenTeams you've worked with.
+      description: Required for guests. The GitHub handle of the OpenTeams org member who invited you to write.
       placeholder: "@username"

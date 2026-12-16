@@ -7,17 +7,19 @@ import SubscribeBand from "../components/SubscribeBand.astro";
 import CodeCopy from "../components/CodeCopy.astro";
 import ShareLinks from "../components/ShareLinks.astro";
 import PostTitle from "../components/PostTitle.astro";
+import PostCard from "../components/PostCard.astro";
 import { getPosts, type Post } from "../lib/posts";
 import { DATE_ZONE } from "../data/site";
 import { pageUrl } from "../lib/blog-path";
 import { authorRole } from "../lib/byline";
+import { relatedPosts } from "../lib/related";
 
 export async function getStaticPaths() {
 	const posts = await getPosts();
-	return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+	return posts.map((post) => ({ params: { slug: post.slug }, props: { post, related: relatedPosts(post, posts) } }));
 }
 
-const { post } = Astro.props as { post: Post };
+const { post, related } = Astro.props as { post: Post; related: Post[] };
 const { Content } = await render(post.entry);
 const { title, excerpt, minutes, authors, topic } = post;
 const publishedDate = post.date;
@@ -116,6 +118,15 @@ const hasDiagram = /^```mermaid\s*$/m.test(post.entry.body ?? "");
 			</nav>
 		</aside>
 	</div>
+
+	{related.length > 0 && (
+		<section class="container-wide" aria-labelledby="related-heading">
+			<h2 id="related-heading" class="border-t border-border pt-11 pb-8 text-[28px] font-bold tracking-tight">Related articles</h2>
+			<div class="grid gap-x-10 gap-y-11 pb-16 md:grid-cols-3">
+				{related.map((p) => <PostCard post={p} />)}
+			</div>
+		</section>
+	)}
 
 	<SubscribeBand />
 	<CodeCopy />

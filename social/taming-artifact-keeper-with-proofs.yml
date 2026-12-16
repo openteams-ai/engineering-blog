@@ -1,0 +1,16 @@
+# The social brief for posts/taming-artifact-keeper-with-proofs.md. It's used to write the LinkedIn post.
+# Answer each question yourself or with your AI assistant (see Social Brief in
+# README.md). The PR can merge once all four are answered.
+
+# What problem does this article solve? (1-2 sentences)
+problem: "AI agents make a Rust codebase grow faster than anyone can hold in their head, and unit and end-to-end tests only check the cases someone thought of."
+
+# What does the article build, test, compare, or argue? (1-2 sentences)
+what_it_does: "Follows one maintainer's path from Lean 4 to TLA+ and Kani on the Artifact Keeper registry, what each tool found, and the plan that matches each kind of bug to the tool best at finding it."
+
+# If readers remember one thing, what should it be? (1 sentence)
+remember_one_thing: "Pick the verification tool for the shape of the bug: TLA+ finds where concurrent systems break, and Kani keeps each fix honest on the real Rust."
+
+# Who should read this? Pick one or more:
+# data-scientists, ml-ai-engineers, python-developers, platform-devops-engineers, security-compliance-engineers, oss-maintainers, engineering-leaders
+audience: ["oss-maintainers", "ml-ai-engineers", "engineering-leaders", "security-compliance-engineers"]

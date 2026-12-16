@@ -30,7 +30,9 @@ npm run test:e2e     # browser tests against the build
 
 ## Guest access requests
 
-Guest requests stay open for you to decide, and are posted in the blog's Slack channel. To approve, invite the guest with the Write role under Settings → Collaborators and teams, and remove them after the post merges. Only invite people you'd trust with the repo's secrets: workflows on branches in this repo run with the Cloudflare and Slack credentials.
+Guest posts are for OpenTeams colleagues who aren't in the GitHub org, so they're invitation-only. The workflow automatically declines any guest request that doesn't name an OpenTeams org member as their contact.
+
+Valid requests stay open and are posted in the blog's Slack channel. To approve, give the guest the Write role under Settings → Collaborators and teams. Only invite people you'd trust with the repo's secrets (workflows on this repo's branches can use the Cloudflare and Slack credentials).
 
 ```bash
 # Invite (push = Write)
