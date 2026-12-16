@@ -1,7 +1,7 @@
 ---
 title: "Your Python May Use the Encryption the NSA Just Warned About"
 slug: python-encryption-nsa-warning
-date: 2026-12-08
+date: 2026-12-16T09:00:00-05:00
 topic: python-tooling
 authors:
   - khuyen-tran
