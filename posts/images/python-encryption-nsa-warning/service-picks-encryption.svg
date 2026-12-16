@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 460" role="img" aria-label="Python 3.14 offers both X25519MLKEM768 and X25519. openrouter.ai supports both, so it picks X25519MLKEM768. github.com over HTTPS supports X25519 only, so it picks X25519. X25519MLKEM768 is post-quantum plus elliptic curve, the stronger one. X25519 is elliptic curve only, the weaker one.">
+	<defs>
+		<marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+			<path d="M0 0L10 5L0 10Z" fill="#c3d2f4"/>
+		</marker>
+	</defs>
+	<style>
+		text { font-family: "IBM Plex Sans", "Inter Tight", Helvetica, Arial, sans-serif; fill: #e8edff; font-size: 18px; }
+		.muted { fill: #9aa8c7; }
+		.bold { font-weight: 600; }
+		.box { fill: #0b2152; stroke: #5b6b94; stroke-width: 1.5; }
+		.link { stroke: #c3d2f4; stroke-width: 1.5; fill: none; }
+		.pq { fill: #bef6b7; }
+		.ec { fill: #FF8A69; }
+		.chip { fill: #041437; font-weight: 600; text-anchor: middle; }
+		.rule { stroke: #5b6b94; stroke-width: 1; }
+	</style>
+
+	<rect width="780" height="460" rx="12" fill="#041437"/>
+
+	<!-- client -->
+	<rect x="180" y="24" width="420" height="116" rx="10" class="box"/>
+	<text x="390" y="60" text-anchor="middle"><tspan class="bold">Python 3.14</tspan><tspan class="muted"> offers both</tspan></text>
+	<rect x="226" y="80" width="196" height="40" rx="20" class="pq"/>
+	<text x="324" y="106" class="chip">X25519MLKEM768</text>
+	<rect x="442" y="80" width="112" height="40" rx="20" class="ec"/>
+	<text x="498" y="106" class="chip">X25519</text>
+
+	<!-- client to services -->
+	<path d="M390 140 V160 H200 V184" class="link" marker-end="url(#head)"/>
+	<path d="M390 160 H580 V184" class="link" marker-end="url(#head)"/>
+
+	<!-- services -->
+	<rect x="60" y="190" width="280" height="84" rx="10" class="box"/>
+	<text x="200" y="224" class="bold" text-anchor="middle">openrouter.ai</text>
+	<text x="200" y="252" class="muted" text-anchor="middle">supports both</text>
+
+	<rect x="440" y="190" width="280" height="84" rx="10" class="box"/>
+	<text x="580" y="224" class="bold" text-anchor="middle">github.com (HTTPS)</text>
+	<text x="580" y="252" class="muted" text-anchor="middle">supports X25519 only</text>
+
+	<!-- picks -->
+	<path d="M200 274 V304" class="link" marker-end="url(#head)"/>
+	<text x="212" y="296" class="muted">picks</text>
+	<rect x="102" y="310" width="196" height="40" rx="20" class="pq"/>
+	<text x="200" y="336" class="chip">X25519MLKEM768</text>
+
+	<path d="M580 274 V304" class="link" marker-end="url(#head)"/>
+	<text x="592" y="296" class="muted">picks</text>
+	<rect x="524" y="310" width="112" height="40" rx="20" class="ec"/>
+	<text x="580" y="336" class="chip">X25519</text>
+
+	<!-- key -->
+	<line x1="24" y1="376" x2="756" y2="376" class="rule"/>
+	<rect x="48" y="394" width="28" height="18" rx="9" class="pq"/>
+	<text x="90" y="409"><tspan class="bold">X25519MLKEM768</tspan> = post-quantum + elliptic curve, stronger</text>
+	<rect x="48" y="426" width="28" height="18" rx="9" class="ec"/>
+	<text x="90" y="441"><tspan class="bold">X25519</tspan> = elliptic curve only, weaker</text>
+</svg>
