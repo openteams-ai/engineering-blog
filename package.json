@@ -39,6 +39,6 @@
 	"overrides": {
 		"css-what": "8.1.0",
 		"sharp": "0.35.6",
-		"vite": "8.3.4"
+		"vite": "8.3.7"
 	}
 }
