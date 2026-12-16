@@ -79,7 +79,7 @@ const featuredRole = featured?.authors.length === 1 ? authorRole(featured.author
 					)}
 				</a>
 				<Byline authors={featured.authors} size={32} class="mt-4 gap-2.5" nameClass="text-[13.5px] leading-tight font-semibold">
-					<div class="text-xs leading-tight text-faint">
+					<div class="mt-1 text-xs leading-tight text-faint">
 						{featuredRole && <>{featuredRole} &middot; </>}<time datetime={featured.date.toISOString()}>{shortDate(featured.date)}</time> &middot; {featured.minutes} min read
 					</div>
 				</Byline>
