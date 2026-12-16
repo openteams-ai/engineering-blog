@@ -8,13 +8,9 @@ authors:
 meta_description: "The NSA says to move to post-quantum encryption now. Check whether your Python, SSH key, and login tokens use the weaker encryption, and fix them."
 ---
 
-<!-- TODO: add the interview video once it is public on YouTube. Replace VIDEO_ID, then remove this comment's opening and closing markers.
+Travis and Dharhas from OpenTeams discuss the advisory and what it means for your code.
 
-Travis and Dharhas from OpenTeams discuss the advisory and what it means for your code:
-
-<iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="Travis and Dharhas on the NSA post-quantum advisory" style="width: 100%; aspect-ratio: 16 / 9; border: 0;" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
-
--->
+<iframe src="https://www.youtube-nocookie.com/embed/nozG1Sa82fE" title="Owning Your AI: Travis Oliphant and Dharhas Pothina" style="width: 100%; aspect-ratio: 16 / 9; border: 0;" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
 
 Do you know that the encryption you use every day may now be at risk?
 
